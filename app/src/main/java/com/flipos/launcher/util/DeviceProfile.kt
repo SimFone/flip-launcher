@@ -48,16 +48,24 @@ data class DeviceProfile(
 
         private const val KYOCERA = "KYOCERA"
 
+        /** The E4610's and Cadence's. The same package also holds the Gallery entry. */
+        private val DATA_FOLDER = FileManager(
+            "jp.kyocera.datafolder",
+            "com.cyanogenmod.filemanager.activities.FileManagerTopActivity",
+        )
+
         private val known = listOf(
             DeviceProfile(
                 name = "Kyocera E4610",
                 models = setOf("E4610"),
                 quickSettings = listOf(HOME_QUICK_SETTINGS),
-                // The same package also holds the Gallery entry.
-                fileManager = FileManager(
-                    "jp.kyocera.datafolder",
-                    "com.cyanogenmod.filemanager.activities.FileManagerTopActivity",
-                ),
+                fileManager = DATA_FOLDER,
+            ),
+            DeviceProfile(
+                name = "Kyocera Cadence",
+                models = setOf("S2720"),
+                quickSettings = listOf(HOME_QUICK_SETTINGS),
+                fileManager = DATA_FOLDER,
             ),
             DeviceProfile(
                 name = "Kyocera E4810/E4811",

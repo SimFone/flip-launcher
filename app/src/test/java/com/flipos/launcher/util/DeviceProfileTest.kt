@@ -23,6 +23,14 @@ class DeviceProfileTest {
     }
 
     @Test
+    fun cadenceUsesDataFolderToo() {
+        val profile = DeviceProfile.find("KYOCERA", "S2720", 25)
+        assertEquals("Kyocera Cadence", profile.name)
+        assertEquals(listOf(homeMenu), menus(profile))
+        assertTrue(profile.fileManager!!.matches("jp.kyocera.datafolder", "com.cyanogenmod.filemanager.activities.FileManagerTopActivity"))
+    }
+
+    @Test
     fun e4810AndE4811TryKyoceraSettingsFirst() {
         for (model in listOf("E4810", "e4811 ")) {
             val profile = DeviceProfile.find("Kyocera", model, 28)

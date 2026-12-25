@@ -556,8 +556,9 @@ object AppRepository {
 
     /**
      * Intent that launches the activity identified by [key]. Uses a bare explicit
-     * component (no MAIN/LAUNCHER category) so it works for any exported activity,
-     * not just an app's home-screen entry.
+     * component (no LAUNCHER category) so it works for any exported activity, not
+     * just an app's home-screen entry. The MAIN action is what apps expect from a
+     * launcher: Kyocera's file manager crashes on opening a storage without one.
      */
     fun launchIntentFor(key: String): Intent? {
         val component = ComponentName.unflattenFromString(key) ?: return null
@@ -565,7 +566,7 @@ object AppRepository {
         // with our own same-affinity activities (e.g. Launcher Settings, which is
         // exported so it can appear in the drawer) it makes the system swallow the
         // launch instead of pushing the activity onto the current task.
-        return Intent()
+        return Intent(Intent.ACTION_MAIN)
             .setComponent(component)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

@@ -151,7 +151,8 @@ person's laptop.
   `Build.MANUFACTURER` + `Build.MODEL`; nothing else checks the model): the
   Quick Settings activities to try, and the file manager, which is
   `jp.kyocera.datafolder/com.cyanogenmod.filemanager.activities.FileManagerTopActivity`
-  on the E4610 (that package also holds Gallery) and
+  on the E4610 and Cadence S2720 (that package also holds Gallery; it crashes
+  when opened without the MAIN action, so `launchIntentFor` sends it) and
   `jp.kyocera.filemanager.launcher` on the E4810/E4811. The default hide list
   had hidden the E4610's; `AppRepository.unhideFileManager` shows it once.
   **Settings redirects** (`util/SettingsRedirects.kt`, driven by the
