@@ -2,15 +2,15 @@ package com.flipos.launcher.util
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 
 /**
  * App-drawer entries for Kyocera's own Home menus (Media Center, Tools, Quick
  * Settings), which the stock Kyocera launcher opens but which have no
  * launcher icon of their own. Each is an `<activity-alias>` of
- * [com.flipos.launcher.activities.KyoceraShortcutActivity] whose `target`
- * meta-data names the Kyocera component to open (see AndroidManifest.xml).
+ * [com.flipos.launcher.activities.KyoceraShortcutActivity]. Media Center and
+ * Tools name the Kyocera component to open in `target` meta-data (see
+ * AndroidManifest.xml); Quick Settings differs by model.
  *
  * Component names were captured on the E4610; other Kyocera models may lack
  * some of them, in which case the trampoline just toasts "Not available".
@@ -18,9 +18,9 @@ import android.content.pm.PackageManager
  * On Android 9+ (E4810/E4811) Kyocera Home's Quick Settings menu can't open
  * Airplane mode, Bluetooth or Hotspot unless Kyocera Home is the default
  * launcher, so there the Quick Settings alias opens Kyocera Settings' own copy
- * of the menu first ([settingsQuickSettingsIntent]) - the one the phone's
- * programmable-key shortcut opens, which works under any launcher. The E4610
- * keeps Kyocera Home's menu, which works there.
+ * of the menu first - the one the phone's programmable-key shortcut opens,
+ * which works under any launcher. The E4610 keeps Kyocera Home's menu, which
+ * works there. [DeviceProfile] holds the choice for each model.
  */
 object KyoceraShortcuts {
 
@@ -29,15 +29,6 @@ object KyoceraShortcuts {
     const val MEDIA_CENTER_ALIAS = "com.flipos.launcher.activities.MediaCenterShortcut"
     const val TOOLS_ALIAS = "com.flipos.launcher.activities.ToolsShortcut"
     const val QUICK_SETTINGS_ALIAS = "com.flipos.launcher.activities.QuickSettingsShortcut"
-
-    /**
-     * Kyocera Settings' Quick Settings menu, sent exactly as the phone's own
-     * programmable-key shortcut sends it (captured from logcat on Android 9+).
-     */
-    fun settingsQuickSettingsIntent(): Intent =
-        Intent("jp.kyocera.settings.programmablekey.action.SHORTCUTS").setComponent(
-            ComponentName("jp.kyocera.settings.nfp", "jp.kyocera.settings.nfp.core.Settings\$QuickSettingsActivity"),
-        )
 
     /** Fully-qualified alias names, as they appear in ActivityInfo.name. */
     val ALIASES = setOf(MEDIA_CENTER_ALIAS, TOOLS_ALIAS, QUICK_SETTINGS_ALIAS)
