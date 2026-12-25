@@ -34,7 +34,9 @@
          settings screens (BaseListActivity, IconPickerActivity) - Home and the
          App Drawer ignore it: their wallpaper scrim is about legibility over
          an arbitrary photo, not a light/dark palette choice. The drawer has
-         its own light look, Theme.FlipLauncher.Drawer.White below. -->
+         its own light look, Theme.FlipLauncher.Drawer.White below.
+         The status bar stays dark: its icons are white, and Android below 6
+         can't darken them, so on a light bar they'd be invisible. -->
     <style name="Theme.FlipLauncher.Light" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="flipBg">@color/kai_bg_light</item>
         <item name="flipSoftkeyBg">@color/kai_softkey_bg_light</item>
@@ -46,7 +48,7 @@
         <item name="flipPageDot">@color/kai_divider_light</item>
         <item name="android:windowBackground">@color/kai_bg_light</item>
         <item name="android:colorBackground">@color/kai_bg_light</item>
-        <item name="android:statusBarColor">@color/kai_softkey_bg_light</item>
+        <item name="android:statusBarColor">@color/kai_softkey_bg</item>
         <item name="android:navigationBarColor">@color/kai_softkey_bg_light</item>
         <item name="colorAccent">@color/kai_accent</item>
         <item name="android:textColorPrimary">@color/kai_text_light</item>
@@ -96,16 +98,14 @@
     </style>
 
     <!-- App drawer in white mode (LauncherPrefs.isWhiteModeEnabled): dark text
-         on plain light gray, no wallpaper. Applied with setTheme(). The status
-         bar stays dark because its icons are white and Android below 6 can't
-         darken them. Accents are too pale for a small dot on gray, so the
-         current page's dot is dark. -->
+         on plain light gray, no wallpaper. Applied with setTheme(). Accents
+         are too pale for a small dot on gray, so the current page's dot is
+         dark. -->
     <style name="Theme.FlipLauncher.Drawer.White" parent="Theme.FlipLauncher.Light">
         <item name="flipTextSecondary">@color/kai_text_light</item>
         <item name="flipPageDotActive">@color/kai_text_light</item>
         <item name="flipPageDot">@color/kai_white_mode_dot</item>
         <item name="android:windowBackground">@color/kai_white_mode_bg</item>
-        <item name="android:statusBarColor">@color/kai_softkey_bg</item>
         <item name="android:navigationBarColor">@color/kai_white_mode_bg</item>
     </style>
 
