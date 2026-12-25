@@ -109,6 +109,20 @@ release APK before in-app updates work on it.
 
 The repo has to stay public: the app reads releases without logging in.
 
+### The Kyocera Cadence build
+
+The Cadence (S2720) refuses any package outside `com.android.cts.*` (tested on
+build 1.503VZ, Android 7.1.1), so it needs its own APK from the same code:
+
+```bash
+./gradlew :app:assembleRelease -PlauncherPackage=com.android.cts.flipos.launcher
+```
+
+Publish it as its own **pre-release**, e.g. tag `v1.2-cadence`, never in the normal
+release: installed launchers update from the first `.apk` in `releases/latest`,
+so a second APK there could reach the wrong phones. The Cadence build doesn't
+update itself; install new versions over USB.
+
 ## Project layout
 
 Sources live under `app/src/main/java/com/flipos/launcher/`:

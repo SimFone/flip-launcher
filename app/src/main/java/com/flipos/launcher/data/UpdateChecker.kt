@@ -39,11 +39,18 @@ object UpdateChecker {
 
     private const val TIMEOUT_MS = 15_000
 
+    /** The package published in GitHub's latest release. */
+    private const val PUBLISHED_PACKAGE = "com.flipos.launcher"
+
+    /** False for a build under another package name (the Cadence's): it can't install the published APK. */
+    fun canSelfUpdate(context: Context): Boolean = context.packageName == PUBLISHED_PACKAGE
+
     /**
      * The latest release if it's newer than the installed version and has an
      * APK attached, else null. Throws on network/parse errors.
      */
     fun fetchLatest(context: Context): UpdateRelease? {
+        if (!canSelfUpdate(context)) return null
         val conn = open(LATEST_RELEASE_URL).apply {
             setRequestProperty("Accept", "application/vnd.github+json")
         }

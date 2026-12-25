@@ -348,5 +348,6 @@
     <string name="update_failed">Update download failed</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_up_to_date">Flip Launcher is up to date</string>
+    <string name="update_by_hand">This phone\'s version can\'t update itself; install updates by USB</string>
     <string name="update_check_failed">Couldn\'t check for updates</string>
 </resources>

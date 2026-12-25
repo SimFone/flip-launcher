@@ -142,6 +142,8 @@ class AdvancedSettingsActivity : BaseListActivity() {
                 when {
                     result.isFailure ->
                         Toast.makeText(this, R.string.update_check_failed, Toast.LENGTH_LONG).show()
+                    !UpdateChecker.canSelfUpdate(this) ->
+                        Toast.makeText(this, R.string.update_by_hand, Toast.LENGTH_LONG).show()
                     release == null ->
                         Toast.makeText(this, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
                     else -> showUpdatePrompt(release, updateLoader)

@@ -13,12 +13,17 @@ val keystoreProps = rootProject.file("keystore.properties").takeIf { it.exists()
     Properties().apply { file.inputStream().use { load(it) } }
 }
 
+// The Kyocera Cadence (S2720) refuses every package outside com.android.cts.*;
+// build for it with -PlauncherPackage=com.android.cts.flipos.launcher
+// (see CONTRIBUTING.md, "The Kyocera Cadence build").
+val launcherPackage = (findProperty("launcherPackage") as String?) ?: "com.flipos.launcher"
+
 android {
     namespace = "com.flipos.launcher"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.flipos.launcher"
+        applicationId = launcherPackage
         minSdk = 21
         targetSdk = 34
         versionCode = 1
