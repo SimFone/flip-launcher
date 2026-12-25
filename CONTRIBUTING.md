@@ -66,8 +66,9 @@ Installed copies update themselves from this repo's GitHub Releases
 (`data/UpdateChecker.kt`). Home checks
 `https://api.github.com/repos/Ben-Showalter/flip-launcher/releases/latest` about
 once a week and asks the user whether to install a newer version. Settings -> Advanced ->
-Check for Updates does the same check on demand. Releases are published by hand.
-No CI is involved, and the signing key never leaves your machine.
+Check for Updates does the same check on demand. The `Release` workflow
+(`.github/workflows/release.yml`) builds, signs and publishes when a version tag
+is pushed.
 
 ### One-time: create the release signing key
 
@@ -92,20 +93,30 @@ user has to uninstall and reinstall. For the same reason, a phone running a
 debug build (signed with the debug key) has to uninstall it once and install a
 release APK before in-app updates work on it.
 
+### One-time: give GitHub the signing key
+
+Repo Settings -> Secrets and variables -> Actions -> New repository secret. Use
+the key that signed the current release; the workflow stops before publishing if
+it differs.
+
+- `FLIP_KEYSTORE_BASE64`: the `.jks` file as base64. In Windows PowerShell:
+  `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\flip-release.jks")) | Set-Clipboard`
+- `FLIP_KEYSTORE_PASSWORD`, `FLIP_KEY_ALIAS`, `FLIP_KEY_PASSWORD`
+
+`keystore.properties` above is only for signing a release build on your own machine.
+
 ### Each release
 
-1. In `app/build.gradle.kts`, raise `versionCode` by 1 and set `versionName`,
-   e.g. `"1.1"`. Then commit.
-2. Build the signed APK:
-   ```bash
-   ./gradlew :app:assembleRelease
-   # -> app/build/outputs/apk/release/app-release.apk
-   ```
-3. On GitHub, go to **Releases -> Draft a new release**. Create the tag
-   `v<versionName>` (e.g. `v1.1`), attach `app-release.apk`, and click
-   **Publish release**. Don't mark it as a draft or pre-release, because
-   `releases/latest` skips those. The app compares that tag with its own
-   `versionName`.
+Push a tag higher than the last one, `vMAJOR.MINOR.PATCH`:
+
+```bash
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+or use GitHub -> Actions -> Release -> Run workflow. The version comes from the
+tag. It publishes `v1.2.0` for all phones, which installed launchers offer as an
+update, and the pre-release `v1.2.0-cadence`.
 
 The repo has to stay public: the app reads releases without logging in.
 
@@ -118,8 +129,8 @@ build 1.503VZ, Android 7.1.1), so it needs its own APK from the same code:
 ./gradlew :app:assembleRelease -PlauncherPackage=com.android.cts.flipos.launcher
 ```
 
-Publish it as its own **pre-release**, e.g. tag `v1.2-cadence`, never in the normal
-release: installed launchers update from the first `.apk` in `releases/latest`,
+The workflow publishes it as its own **pre-release** (`v1.2.0-cadence`). Never add it
+to the normal release: installed launchers update from the first `.apk` in `releases/latest`,
 so a second APK there could reach the wrong phones. The Cadence build doesn't
 update itself; install new versions over USB.
 

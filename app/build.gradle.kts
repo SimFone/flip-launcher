@@ -18,6 +18,12 @@ val keystoreProps = rootProject.file("keystore.properties").takeIf { it.exists()
 // (see CONTRIBUTING.md, "The Kyocera Cadence build").
 val launcherPackage = (findProperty("launcherPackage") as String?) ?: "com.flipos.launcher"
 
+// Version: the release workflow passes the tag (-PlauncherVersion=v1.2.0).
+// versionCode = major * 10000 + minor * 100 + patch, so a higher tag always updates.
+val launcherVersion = ((findProperty("launcherVersion") as String?) ?: "1.1.0").removePrefix("v")
+val launcherVersionCode = launcherVersion.split('.').map { it.toInt() }
+    .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
+
 android {
     namespace = "com.flipos.launcher"
     compileSdk = 36
@@ -26,8 +32,8 @@ android {
         applicationId = launcherPackage
         minSdk = 21
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = launcherVersionCode
+        versionName = launcherVersion
     }
 
     signingConfigs {
