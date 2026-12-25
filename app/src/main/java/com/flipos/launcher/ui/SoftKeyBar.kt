@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.flipos.launcher.R
+import com.flipos.launcher.util.themeColor
 
 /**
  * The three-button bar pinned to the bottom of every screen, mimicking a
@@ -48,14 +49,15 @@ class SoftKeyBar @JvmOverloads constructor(
     }
 
     /**
-     * Swaps the center key's default accent pill for plain bold white text
+     * Swaps the center key's default accent pill for plain bold text
      * (e.g. the App Drawer's "SELECT", which sits over the wallpaper rather
-     * than the solid soft-key bar most other screens use).
+     * than the solid soft-key bar most other screens use), in the theme's
+     * text color.
      */
     fun setCenterPlainLabel(label: String?) {
         bind(center, label)
         center.background = null
-        center.setTextColor(ContextCompat.getColor(context, R.color.kai_text))
+        center.setTextColor(context.themeColor(R.attr.flipText))
     }
 
     fun setOnLeftClick(action: () -> Unit) = left.setOnClickListener { action() }

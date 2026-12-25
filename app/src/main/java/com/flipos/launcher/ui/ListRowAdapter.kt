@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.flipos.launcher.R
 import com.flipos.launcher.util.accentColor
 import com.flipos.launcher.util.applyFakeBold
+import com.flipos.launcher.util.themeColor
 
 /**
  * A single list entry. Can be a normal row (leading icon, title, optional
@@ -35,7 +36,7 @@ data class Row(
     // against the accent highlight (Options, Settings, etc). The app drawer's
     // list view wants its title to read the same focused or not, like the
     // grid's labels do, so it opts out of that swap.
-    val keepWhiteTitle: Boolean = false,
+    val keepTitleColor: Boolean = false,
     // Notification dot color shown over the leading icon, or null for none.
     // Only set by the app drawer's list view; every other screen leaves it null.
     val badgeColor: Int? = null,
@@ -139,8 +140,8 @@ class ListRowAdapter(
 
             title.text = row.title
             title.setTextColor(
-                if (row.keepWhiteTitle) {
-                    ContextCompat.getColorStateList(itemView.context, R.color.kai_text)
+                if (row.keepTitleColor) {
+                    ColorStateList.valueOf(itemView.context.themeColor(R.attr.flipText))
                 } else {
                     ContextCompat.getColorStateList(itemView.context, R.color.text_on_item)
                 },

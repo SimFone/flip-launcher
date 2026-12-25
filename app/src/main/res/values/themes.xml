@@ -5,7 +5,7 @@
          attributes (see attrs.xml) so shared layouts/drawables/color
          selectors can resolve differently per activity instead of always
          pointing at a literal dark color - see Theme.FlipLauncher.Light
-         below, which overrides only these six. -->
+         below, which overrides these. -->
     <style name="Theme.FlipLauncher" parent="Theme.AppCompat.NoActionBar">
         <item name="flipBg">@color/kai_bg</item>
         <item name="flipSoftkeyBg">@color/kai_softkey_bg</item>
@@ -13,6 +13,8 @@
         <item name="flipTextSecondary">@color/kai_text_secondary</item>
         <item name="flipDivider">@color/kai_divider</item>
         <item name="flipOnAccent">@color/kai_on_accent</item>
+        <item name="flipPageDotActive">?attr/colorAccent</item>
+        <item name="flipPageDot">@color/kai_divider</item>
         <item name="android:windowBackground">@color/kai_bg</item>
         <item name="android:colorBackground">@color/kai_bg</item>
         <item name="android:statusBarColor">@color/kai_softkey_bg</item>
@@ -30,9 +32,9 @@
          own default chrome (background, buttons) render light too, not just
          the content this app draws itself. Only applied to the "flat" list/
          settings screens (BaseListActivity, IconPickerActivity) - Home and the
-         App Drawer always stay on the dark Theme.FlipLauncher.Home/.Drawer,
-         since their wallpaper scrim is about legibility over an arbitrary
-         photo, not a light/dark palette choice. -->
+         App Drawer ignore it: their wallpaper scrim is about legibility over
+         an arbitrary photo, not a light/dark palette choice. The drawer has
+         its own light look, Theme.FlipLauncher.Drawer.White below. -->
     <style name="Theme.FlipLauncher.Light" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="flipBg">@color/kai_bg_light</item>
         <item name="flipSoftkeyBg">@color/kai_softkey_bg_light</item>
@@ -40,6 +42,8 @@
         <item name="flipTextSecondary">@color/kai_text_secondary_light</item>
         <item name="flipDivider">@color/kai_divider_light</item>
         <item name="flipOnAccent">@color/kai_on_accent</item>
+        <item name="flipPageDotActive">?attr/colorAccent</item>
+        <item name="flipPageDot">@color/kai_divider_light</item>
         <item name="android:windowBackground">@color/kai_bg_light</item>
         <item name="android:colorBackground">@color/kai_bg_light</item>
         <item name="android:statusBarColor">@color/kai_softkey_bg_light</item>
@@ -89,6 +93,20 @@
     <style name="Theme.FlipLauncher.Drawer" parent="Theme.FlipLauncher.Home">
         <item name="android:windowBackground">@color/kai_overlay</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- App drawer in white mode (LauncherPrefs.isWhiteModeEnabled): dark text
+         on plain light gray, no wallpaper. Applied with setTheme(). The status
+         bar stays dark because its icons are white and Android below 6 can't
+         darken them. Accents are too pale for a small dot on gray, so the
+         current page's dot is dark. -->
+    <style name="Theme.FlipLauncher.Drawer.White" parent="Theme.FlipLauncher.Light">
+        <item name="flipTextSecondary">@color/kai_text_light</item>
+        <item name="flipPageDotActive">@color/kai_text_light</item>
+        <item name="flipPageDot">@color/kai_white_mode_dot</item>
+        <item name="android:windowBackground">@color/kai_white_mode_bg</item>
+        <item name="android:statusBarColor">@color/kai_softkey_bg</item>
+        <item name="android:navigationBarColor">@color/kai_white_mode_bg</item>
     </style>
 
     <!-- Accent color overlays applied at runtime (see LauncherPrefs.AccentColor)

@@ -12,7 +12,7 @@
         android:id="@+id/dialog_title_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/kai_text"
+        android:textColor="?attr/flipText"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:fontFamily="monospace"
-        android:textColor="@color/kai_text_secondary"
+        android:textColor="?attr/flipTextSecondary"
         android:textSize="12sp" />
 
 </LinearLayout>

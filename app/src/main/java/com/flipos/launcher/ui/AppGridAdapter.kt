@@ -2,6 +2,7 @@ package com.flipos.launcher.ui
 
 import android.content.res.ColorStateList
 import android.content.res.Resources
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -22,6 +23,8 @@ class AppGridAdapter(
     private val hasNotification: (AppInfo) -> Boolean = { false },
     /** True for the single item currently picked up by the Move gesture (see AppDrawerActivity). */
     private val isMoving: (AppInfo) -> Boolean = { false },
+    /** White mode: a solid accent highlight like the list's, since a thin ring gets lost between dark tiles and light gray. */
+    private val onLightBackground: Boolean = false,
 ) : RecyclerView.Adapter<AppGridAdapter.VH>() {
 
     private val items = ArrayList<AppInfo>()
@@ -80,14 +83,23 @@ class AppGridAdapter(
         private val notifDot: View = itemView.findViewById(R.id.notif_dot)
         private val highlight = SquircleDrawable(
             ringWidthPx = FOCUS_RING_DP * itemView.resources.displayMetrics.density,
-        ).also {
-            itemView.findViewById<View>(R.id.icon_frame).background = it
+        )
+        private val iconFrame: View = itemView.findViewById(R.id.icon_frame)
+
+        init {
+            if (onLightBackground) itemView.setBackgroundResource(R.drawable.bg_item_focus) else iconFrame.background = highlight
         }
 
         fun bind(app: AppInfo) {
-            highlight.setColor(
-                if (isMoving(app)) itemView.context.accentColor() else NotificationDotColor.forIcon(app.key, app.icon),
-            )
+            if (onLightBackground) {
+                // The ring only marks the app being moved, white on the accent highlight.
+                highlight.setColor(Color.WHITE)
+                iconFrame.background = if (isMoving(app)) highlight else null
+            } else {
+                highlight.setColor(
+                    if (isMoving(app)) itemView.context.accentColor() else NotificationDotColor.forIcon(app.key, app.icon),
+                )
+            }
             val density = Resources.getSystem().displayMetrics.density
             // Before the grid's first layout pass, gridWidthPx/gridHeightPx are
             // still 0 - fall back to a fixed size so icons aren't briefly

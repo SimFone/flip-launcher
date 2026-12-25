@@ -390,6 +390,15 @@ class LauncherPrefs(context: Context) {
         prefs.edit().putString(KEY_THEME_MODE, mode.key).apply()
     }
 
+    /** Whether the App Drawer shows dark text on plain light gray instead of the dimmed wallpaper. */
+    fun isWhiteModeEnabled(): Boolean = prefs.getBoolean(KEY_WHITE_MODE, false)
+
+    fun setWhiteModeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_WHITE_MODE, enabled).apply()
+        // White mode draws icon tiles solid (see IconShapeRenderer).
+        AppRepository.invalidateIconCaches()
+    }
+
     // --------------------------------------------------------- Icon wrapping
 
     /**
@@ -437,8 +446,9 @@ class LauncherPrefs(context: Context) {
     /**
      * Light vs dark base theme for the "flat" list/settings screens (see
      * [com.flipos.launcher.activities.BaseListActivity]) - Home and the App
-     * Drawer are unaffected, always dark, since their wallpaper scrim is
-     * about legibility over an arbitrary photo, not a light/dark choice.
+     * Drawer are unaffected, since their wallpaper scrim is about legibility
+     * over an arbitrary photo, not a light/dark choice (the drawer's own
+     * light look is [isWhiteModeEnabled]).
      * [themeRes] is a full theme (via `Activity.setTheme()`), not a runtime
      * overlay like [AccentColor.themeOverlayRes] - a real AlertDialog needs
      * the AppCompat.Light family itself to render its own chrome light too.
@@ -525,6 +535,7 @@ class LauncherPrefs(context: Context) {
         private const val KEY_ICON_OVERRIDE_PREFIX = "icon_override_"
         private const val KEY_ACCENT_COLOR = "accent_color"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_WHITE_MODE = "white_mode"
         private const val ICON_OVERRIDE_SEPARATOR = "::"
         private const val KEY_WRAP_DISABLED = "wrap_disabled_apps"
         private const val KEY_APP_ORDER = "app_order"

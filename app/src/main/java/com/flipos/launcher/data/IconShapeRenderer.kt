@@ -47,12 +47,17 @@ object IconShapeRenderer {
     /** The tile every legacy (non-adaptive) icon sits on: dark gray at 75% opacity. */
     private const val LEGACY_BACKGROUND = 0xBF1E2023.toInt()
 
+    /** The same tile fully opaque, for white mode: over light gray, see-through tiles wash the icon out. */
+    private const val SOLID_BACKGROUND = 0xFF1E2023.toInt()
+
+    /** [solidTile] puts an opaque dark tile behind icons whose own tile is see-through. */
     fun render(
         context: Context,
         source: Drawable,
         shape: LauncherPrefs.IconShape,
         wrapEnabled: Boolean,
         legacyBackgroundEnabled: Boolean,
+        solidTile: Boolean = false,
     ): Drawable {
         if (!wrapEnabled || shape == LauncherPrefs.IconShape.NONE) return source
         val size = (CANVAS_DP * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
@@ -60,11 +65,11 @@ object IconShapeRenderer {
         // Work on an isolated copy: we mutate the source's bounds while drawing,
         // and the source may be a shared/cached built-in or PM drawable instance.
         val bitmap = if (source is FullBleedIcon) {
-            renderFullBleed(source.freshCopy(res), size, shape)
+            renderFullBleed(source.freshCopy(res), size, shape, solidTile)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && source is AdaptiveIconDrawable) {
             renderAdaptive(source.freshCopy(res) as? AdaptiveIconDrawable ?: source, size, shape)
         } else {
-            renderLegacy(source.freshCopy(res), size, shape, legacyBackgroundEnabled)
+            renderLegacy(source.freshCopy(res), size, shape, legacyBackgroundEnabled, solidTile)
         }
         return BitmapDrawable(res, bitmap)
     }
@@ -88,10 +93,17 @@ object IconShapeRenderer {
     }
 
     /** A [FullBleedIcon] is drawn over the whole canvas, then masked - no gray tile, no inset. */
-    private fun renderFullBleed(drawable: Drawable, size: Int, shape: LauncherPrefs.IconShape): Bitmap {
+    private fun renderFullBleed(
+        drawable: Drawable,
+        size: Int,
+        shape: LauncherPrefs.IconShape,
+        solidTile: Boolean,
+    ): Bitmap {
         val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(content)
+        if (solidTile) canvas.drawColor(SOLID_BACKGROUND)
         drawable.setBounds(0, 0, size, size)
-        drawable.draw(Canvas(content))
+        drawable.draw(canvas)
         return applyMask(content, shape, size)
     }
 
@@ -100,11 +112,12 @@ object IconShapeRenderer {
         size: Int,
         shape: LauncherPrefs.IconShape,
         backgroundEnabled: Boolean,
+        solidTile: Boolean,
     ): Bitmap {
         val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(content)
         if (backgroundEnabled) {
-            canvas.drawColor(LEGACY_BACKGROUND)
+            canvas.drawColor(if (solidTile) SOLID_BACKGROUND else LEGACY_BACKGROUND)
         }
         val iconSize = (size * LEGACY_ICON_SCALE).toInt()
         val offset = (size - iconSize) / 2

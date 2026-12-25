@@ -328,6 +328,14 @@ Key pieces:
   it and fades out ~48dp below, so there's no hard edge. The drawer's focused icon
   gets a ring in its own color (`SquircleDrawable` ring mode), never a fill
   behind it, which washed out icons drawn in that color.
+- **White Mode** (Appearance, `LauncherPrefs.isWhiteModeEnabled`, off by
+  default) affects only the App Drawer: `setTheme` to
+  `Theme.FlipLauncher.Drawer.White`, no wallpaper or scrim. It's separate from
+  Theme (Light/Dark), which covers the settings screens. Anything drawn in the
+  drawer must take its colors from the `flip*` theme attributes, not `kai_*`.
+  It also makes see-through icon tiles solid (`IconShapeRenderer`'s
+  `solidTile`), and the grid highlights the focused app with a solid accent
+  tile instead of a ring.
 - `IconShapeRenderer` masks app icons into a fixed squircle (adaptive icons
   composite their own fg/bg layers then get clipped; legacy icons are drawn
   on a 75%-opaque dark gray tile). Icon shape, the plain-icon background and

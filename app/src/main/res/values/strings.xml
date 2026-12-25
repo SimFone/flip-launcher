@@ -183,6 +183,8 @@
     <string name="settings_theme_set">Theme set to %1$s</string>
     <string name="theme_mode_dark">Dark (default)</string>
     <string name="theme_mode_light">Light</string>
+    <string name="settings_white_mode">White Mode</string>
+    <string name="settings_white_mode_sub">App list on plain light gray</string>
     <string name="icon_shape_squircle">Squircle</string>
     <string name="icon_shape_square">Square</string>
     <string name="icon_shape_circle">Circle</string>

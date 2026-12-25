@@ -132,7 +132,8 @@ normal job. Volume keys only change the volume.
 A short list where each row opens its own screen:
 
 - **Appearance** - wallpapers (the daily rotation above), accent color,
-  light/dark theme, **App Icons** (a one-time switch of every matching app to
+  light/dark theme, **White Mode** (the app list in dark text on plain light
+  gray, with no wallpaper behind it, for easier reading), **App Icons** (a one-time switch of every matching app to
   the launcher's own icons, each still changeable later, or back to every app's
   own icon), icon size
 - **Home Screen & Keys** - soft keys and navigation keys, Back hold, Menu;

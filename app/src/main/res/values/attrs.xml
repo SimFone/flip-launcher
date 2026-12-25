@@ -11,4 +11,7 @@
     <attr name="flipTextSecondary" format="color" />
     <attr name="flipDivider" format="color" />
     <attr name="flipOnAccent" format="color" />
+    <!-- App list page dots: the current page and the others. -->
+    <attr name="flipPageDotActive" format="color" />
+    <attr name="flipPageDot" format="color" />
 </resources>

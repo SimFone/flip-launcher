@@ -500,7 +500,8 @@ object AppRepository {
             return rawIcon(context, prefs, componentKey, fallback)
         }
         val legacyBg = true
-        val cacheKey = iconCacheKey(context, prefs, componentKey, shape, legacyBg)
+        val solidTile = prefs.isWhiteModeEnabled()
+        val cacheKey = iconCacheKey(context, prefs, componentKey, shape, legacyBg, solidTile)
         renderedIconCache.get(cacheKey)?.let { return BitmapDrawable(context.resources, it) }
 
         val raw = rawIcon(context, prefs, componentKey, fallback)
@@ -510,6 +511,7 @@ object AppRepository {
             shape = shape,
             wrapEnabled = true,
             legacyBackgroundEnabled = legacyBg,
+            solidTile = solidTile,
         )
         (rendered as? BitmapDrawable)?.bitmap?.let { renderedIconCache.put(cacheKey, it) }
         return rendered
@@ -521,10 +523,11 @@ object AppRepository {
         componentKey: String,
         shape: LauncherPrefs.IconShape,
         legacyBg: Boolean,
+        solidTile: Boolean,
     ): String {
         val override = prefs.getIconOverride(componentKey)
         val dpi = context.resources.displayMetrics.densityDpi
-        return "$componentKey|ovr=${override?.first}:${override?.second}|shape=$shape|bg=$legacyBg|dpi=$dpi"
+        return "$componentKey|ovr=${override?.first}:${override?.second}|shape=$shape|bg=$legacyBg|solid=$solidTile|dpi=$dpi"
     }
 
     private fun rawIcon(context: Context, prefs: LauncherPrefs, componentKey: String, fallback: Drawable): Drawable {

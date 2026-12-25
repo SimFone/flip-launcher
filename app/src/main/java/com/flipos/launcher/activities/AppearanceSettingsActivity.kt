@@ -26,6 +26,10 @@ class AppearanceSettingsActivity : BaseListActivity() {
         actions[ID_WALLPAPER] = { startActivity(Intent(this, WallpaperPickerActivity::class.java)) }
         actions[ID_ACCENT] = { chooseAccentColor() }
         actions[ID_THEME] = { chooseTheme() }
+        actions[ID_WHITE_MODE] = {
+            prefs.setWhiteModeEnabled(!prefs.isWhiteModeEnabled())
+            refreshRows()
+        }
         actions[ID_REPLACE_ICONS] = { chooseAppIcons() }
         actions[ID_SIZE] = { chooseIconSize() }
 
@@ -75,6 +79,12 @@ class AppearanceSettingsActivity : BaseListActivity() {
                     title = getString(R.string.settings_theme),
                     trailing = getString(prefs.getThemeMode().labelRes),
                     chevron = true,
+                ),
+                Row(
+                    id = ID_WHITE_MODE,
+                    title = getString(R.string.settings_white_mode),
+                    subtitle = getString(R.string.settings_white_mode_sub),
+                    toggle = prefs.isWhiteModeEnabled(),
                 ),
                 Row(
                     id = ID_REPLACE_ICONS,
@@ -198,6 +208,7 @@ class AppearanceSettingsActivity : BaseListActivity() {
         private const val ID_WALLPAPER = "wallpaper"
         private const val ID_ACCENT = "accent"
         private const val ID_THEME = "theme"
+        private const val ID_WHITE_MODE = "white_mode"
         private const val ID_REPLACE_ICONS = "replace_icons"
         private const val ID_SIZE = "size"
     }
