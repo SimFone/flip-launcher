@@ -97,7 +97,8 @@ release APK before in-app updates work on it.
 
 Repo Settings -> Secrets and variables -> Actions -> New repository secret. Use
 the key that signed the current release; the workflow stops before publishing if
-it differs.
+it differs. (The key changed after v1.1.0: phones on v1.1.0 or older must uninstall
+the launcher once before installing a newer release.)
 
 - `FLIP_KEYSTORE_BASE64`: the `.jks` file as base64. In Windows PowerShell:
   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\flip-release.jks")) | Set-Clipboard`
