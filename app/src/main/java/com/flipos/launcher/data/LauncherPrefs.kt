@@ -242,6 +242,13 @@ class LauncherPrefs(context: Context) {
         prefs.edit().putBoolean(KEY_UNLISTED_APPS_HIDDEN, true).apply()
     }
 
+    /** Whether the one-time "show the phone's own file manager" fix has run (see AppRepository.unhideFileManager). */
+    fun isFileManagerUnhidden(): Boolean = prefs.getBoolean(KEY_FILE_MANAGER_UNHIDDEN, false)
+
+    fun setFileManagerUnhidden() {
+        prefs.edit().putBoolean(KEY_FILE_MANAGER_UNHIDDEN, true).apply()
+    }
+
     // ----------------------------------------------------- App drawer layout
 
     /** Whether the app drawer shows a single-column list instead of an icon grid. */
@@ -526,6 +533,7 @@ class LauncherPrefs(context: Context) {
         private const val KEY_SETTINGS_SLOT_FIXED_V2 = "app_order_settings_slot_fixed_v2"
         private const val KEY_BUILT_IN_ICONS_APPLIED = "built_in_icons_applied"
         private const val KEY_UNLISTED_APPS_HIDDEN = "unlisted_apps_hidden"
+        private const val KEY_FILE_MANAGER_UNHIDDEN = "file_manager_unhidden"
         private const val KEY_LAST_UPDATE_CHECK = "last_update_check_at"
         private const val APP_ORDER_SEPARATOR = "\n"
     }

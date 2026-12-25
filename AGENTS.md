@@ -147,6 +147,13 @@ person's laptop.
   `jp.kyocera.settings.nfp/.core.Settings$QuickSettingsActivity` (action
   `jp.kyocera.settings.programmablekey.action.SHORTCUTS`, what the phone's
   programmable-key shortcut sends), which works under any launcher.
+  **Per-model differences live in `util/DeviceProfile.kt`** (matched on
+  `Build.MANUFACTURER` + `Build.MODEL`; nothing else checks the model): the
+  Quick Settings activities to try, and the file manager, which is
+  `jp.kyocera.datafolder/com.cyanogenmod.filemanager.activities.FileManagerTopActivity`
+  on the E4610 (that package also holds Gallery) and
+  `jp.kyocera.filemanager.launcher` on the E4810/E4811. The default hide list
+  had hidden the E4610's; `AppRepository.unhideFileManager` shows it once.
   **Settings redirects** (`util/SettingsRedirects.kt`, driven by the
   accessibility service's window events, on every model): the phone's
   shortcut-key screen (`jp.kyocera.customizekey/.settings.ProgrammableKeysSettingsActivity`)

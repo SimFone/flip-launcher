@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable
 import android.provider.Settings
 import android.util.LruCache
 import com.flipos.launcher.util.CategoryApps
+import com.flipos.launcher.util.DeviceProfile
 import com.flipos.launcher.util.KyoceraShortcuts
 
 /**
@@ -98,6 +99,7 @@ object AppRepository {
             applyDefaultHiddenApps(context, prefs, resolveInfos)
             prefs.setUnlistedAppsHidden()
         }
+        if (!prefs.isFileManagerUnhidden()) unhideFileManager(prefs, resolveInfos)
         val apps = resolveInfos.asSequence()
             .mapNotNull { ri ->
                 val ai = ri.activityInfo ?: return@mapNotNull null
@@ -192,6 +194,25 @@ object AppRepository {
             if (!isSystemApp) continue // user-installed - always stays visible
             prefs.setHidden(ComponentName(packageName, ai.name).flattenToString(), true)
         }
+    }
+
+    /**
+     * One-time (see [LauncherPrefs.isFileManagerUnhidden]): shows this
+     * model's own file manager ([DeviceProfile.fileManager]).
+     * [applyDefaultHiddenApps] hides it on the E4610, whose package isn't on
+     * [DEFAULT_VISIBLE_PACKAGES]; that already ran on existing installs, so
+     * extending the list wouldn't bring it back there. By exact activity,
+     * since the E4610's package holds another entry too. Hiding it afterward
+     * sticks.
+     */
+    private fun unhideFileManager(prefs: LauncherPrefs, resolveInfos: List<ResolveInfo>) {
+        val fileManager = DeviceProfile.current.fileManager ?: return
+        // Never hidden by default (E4810/E4811): if it's hidden, the user did it.
+        if (fileManager.packageName in DEFAULT_VISIBLE_PACKAGES) return
+        val ai = resolveInfos.mapNotNull { it.activityInfo }
+            .firstOrNull { fileManager.matches(it.packageName, it.name) } ?: return
+        prefs.setHidden(ComponentName(ai.packageName, ai.name).flattenToString(), false)
+        prefs.setFileManagerUnhidden()
     }
 
     /**
