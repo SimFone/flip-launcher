@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -20,16 +21,17 @@ data class UpdateRelease(
 )
 
 /**
- * Self-update from the repo's GitHub Releases: releases are published by hand
- * (a signed release APK attached to a `vX.Y` tag - see CONTRIBUTING.md), and
- * this reads `releases/latest`, which skips drafts and pre-releases.
+ * Self-update from the repo's GitHub Releases (published by the Release
+ * workflow - see CONTRIBUTING.md). Most phones read `releases/latest`, which
+ * skips drafts and pre-releases. The Kyocera Cadence needs its own APK, so its
+ * build reads the newest `vX.Y.Z-cadence` pre-release instead.
  *
  * [fetchLatest] and [download] do network I/O and must run off the main thread.
  */
 object UpdateChecker {
 
-    private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/Ben-Showalter/flip-launcher/releases/latest"
+    private const val RELEASES_URL =
+        "https://api.github.com/repos/SimFone/flip-launcher/releases"
 
     /** How often Home checks on its own (see MainActivity.maybeCheckForUpdate). */
     const val CHECK_INTERVAL_MS = 7L * 24 * 60 * 60 * 1000
@@ -42,8 +44,13 @@ object UpdateChecker {
     /** The package published in GitHub's latest release. */
     private const val PUBLISHED_PACKAGE = "com.flipos.launcher"
 
-    /** False for a build under another package name (the Cadence's): it can't install the published APK. */
-    fun canSelfUpdate(context: Context): Boolean = context.packageName == PUBLISHED_PACKAGE
+    /** The package published in the Cadence pre-releases. */
+    private const val CADENCE_PACKAGE = "com.android.cts.flipos.launcher"
+    private const val CADENCE_TAG_SUFFIX = "-cadence"
+
+    /** False for a build under a package name we don't publish: it can't install either APK. */
+    fun canSelfUpdate(context: Context): Boolean =
+        context.packageName == PUBLISHED_PACKAGE || context.packageName == CADENCE_PACKAGE
 
     /**
      * The latest release if it's newer than the installed version and has an
@@ -51,19 +58,14 @@ object UpdateChecker {
      */
     fun fetchLatest(context: Context): UpdateRelease? {
         if (!canSelfUpdate(context)) return null
-        val conn = open(LATEST_RELEASE_URL).apply {
-            setRequestProperty("Accept", "application/vnd.github+json")
-        }
-        val json = try {
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) {
-                throw java.io.IOException("HTTP ${conn.responseCode}")
-            }
-            JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-        } finally {
-            conn.disconnect()
+        val json = if (context.packageName == CADENCE_PACKAGE) {
+            latestCadenceRelease() ?: return null
+        } else {
+            JSONObject(readApi("$RELEASES_URL/latest"))
         }
 
-        val version = json.getString("tag_name").removePrefix("v").removePrefix("V")
+        val version = json.getString("tag_name")
+            .removePrefix("v").removePrefix("V").removeSuffix(CADENCE_TAG_SUFFIX)
         if (!isNewer(version, installedVersion(context))) return null
 
         val assets = json.optJSONArray("assets") ?: return null
@@ -78,6 +80,35 @@ object UpdateChecker {
             }
         }
         return null
+    }
+
+    // The newest releases come first, and each version has two, so one page is plenty.
+    private fun latestCadenceRelease(): JSONObject? {
+        val array = JSONArray(readApi("$RELEASES_URL?per_page=20"))
+        val releases = (0 until array.length()).map { array.getJSONObject(it) }
+        val tag = newestCadenceTag(releases.map { it.getString("tag_name") })
+        return releases.firstOrNull { it.getString("tag_name") == tag }
+    }
+
+    /** The highest `vX.Y.Z-cadence` tag in [tags], or null if there is none. */
+    fun newestCadenceTag(tags: List<String>): String? =
+        tags.filter { it.endsWith(CADENCE_TAG_SUFFIX) }
+            .reduceOrNull { best, tag ->
+                if (isNewer(tag.removePrefix("v"), best.removePrefix("v"))) tag else best
+            }
+
+    private fun readApi(url: String): String {
+        val conn = open(url).apply {
+            setRequestProperty("Accept", "application/vnd.github+json")
+        }
+        try {
+            if (conn.responseCode != HttpURLConnection.HTTP_OK) {
+                throw java.io.IOException("HTTP ${conn.responseCode}")
+            }
+            return conn.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
     }
 
     fun installedVersion(context: Context): String =

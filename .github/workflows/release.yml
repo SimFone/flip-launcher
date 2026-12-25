@@ -108,7 +108,7 @@ jobs:
           sha256sum FlipLauncher-*.apk
           gh release create "$TAG-cadence" "FlipLauncher-cadence-$TAG.apk" --prerelease --target "$GITHUB_SHA" \
             --title "Flip Launcher $TAG for the Kyocera Cadence" \
-            --notes "Only for the Kyocera Cadence (S2720). Install over USB; it doesn't update itself."
+            --notes "Only for the Kyocera Cadence (S2720). Launchers older than v1.2.2 need this installed over USB."
           gh release create "$TAG" "FlipLauncher-$TAG.apk" --latest --target "$GITHUB_SHA" \
             --title "Flip Launcher $TAG" --generate-notes
 

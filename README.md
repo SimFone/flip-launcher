@@ -51,7 +51,7 @@ to install it.
 ## Get it in two minutes
 
 1. Download the latest APK from
-   [Releases](https://github.com/Ben-Showalter/flip-launcher/releases).
+   [Releases](https://github.com/SimFone/flip-launcher/releases).
 2. Put it on the phone (USB, email, or `adb install`) and open it from the
    Files app.
 3. Say yes to the four questions it asks on first start: make it your **Home

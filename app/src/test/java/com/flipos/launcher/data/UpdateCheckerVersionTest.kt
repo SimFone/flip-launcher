@@ -1,6 +1,8 @@
 package com.flipos.launcher.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,5 +28,21 @@ class UpdateCheckerVersionTest {
     fun suffixesAreIgnored() {
         assertFalse(UpdateChecker.isNewer("1.0-beta", "1.0"))
         assertTrue(UpdateChecker.isNewer("1.1-rc1", "1.0"))
+    }
+
+    @Test
+    fun cadenceTakesTheHighestCadenceTagOnly() {
+        assertEquals(
+            "v1.10.0-cadence",
+            UpdateChecker.newestCadenceTag(
+                listOf("v2.0.0", "v1.9.0-cadence", "v1.10.0-cadence", "v1.10.0", "v1.2.1-cadence")
+            ),
+        )
+    }
+
+    @Test
+    fun cadenceNeverTakesAnotherPhonesRelease() {
+        assertNull(UpdateChecker.newestCadenceTag(listOf("v1.2.2", "v1.1.0", "Flip_Launcher.1.0.2")))
+        assertNull(UpdateChecker.newestCadenceTag(emptyList()))
     }
 }

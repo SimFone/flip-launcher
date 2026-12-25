@@ -64,7 +64,7 @@ Home notification badges.
 
 Installed copies update themselves from this repo's GitHub Releases
 (`data/UpdateChecker.kt`). Home checks
-`https://api.github.com/repos/Ben-Showalter/flip-launcher/releases/latest` about
+`https://api.github.com/repos/SimFone/flip-launcher/releases/latest` about
 once a week and asks the user whether to install a newer version. Settings -> Advanced ->
 Check for Updates does the same check on demand. The `Release` workflow
 (`.github/workflows/release.yml`) builds, signs and publishes when a version tag
@@ -132,8 +132,9 @@ build 1.503VZ, Android 7.1.1), so it needs its own APK from the same code:
 
 The workflow publishes it as its own **pre-release** (`v1.2.0-cadence`). Never add it
 to the normal release: installed launchers update from the first `.apk` in `releases/latest`,
-so a second APK there could reach the wrong phones. The Cadence build doesn't
-update itself; install new versions over USB.
+so a second APK there could reach the wrong phones. From v1.2.2 the Cadence build updates
+itself from the newest `-cadence` pre-release, so every release needs one; v1.2.1 has to be
+updated over USB once.
 
 ## Project layout
 
