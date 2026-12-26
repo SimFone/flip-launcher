@@ -183,8 +183,16 @@
     <string name="settings_theme_set">Theme set to %1$s</string>
     <string name="theme_mode_dark">Dark (default)</string>
     <string name="theme_mode_light">Light</string>
-    <string name="settings_white_mode">White Mode</string>
-    <string name="settings_white_mode_sub">App list on plain light gray</string>
+    <string name="settings_drawer_background">App List Background</string>
+    <string name="drawer_bg_light_gray">Light Gray (default)</string>
+    <string name="drawer_bg_white">White</string>
+    <string name="drawer_bg_cream">Cream</string>
+    <string name="drawer_bg_light_blue">Light Blue</string>
+    <string name="drawer_bg_light_green">Light Green</string>
+    <string name="drawer_bg_dark_gray">Dark Gray</string>
+    <string name="drawer_bg_navy">Navy</string>
+    <string name="drawer_bg_black">Black</string>
+    <string name="drawer_bg_wallpaper">Wallpaper</string>
     <string name="icon_shape_squircle">Squircle</string>
     <string name="icon_shape_square">Square</string>
     <string name="icon_shape_circle">Circle</string>
@@ -299,6 +307,15 @@
     <string name="shortcut_media_center">Media Center</string>
     <string name="shortcut_tools">Tools</string>
     <string name="shortcut_quick_settings">Quick Settings</string>
+    <!-- The launcher's own Quick Settings menu (util/PhoneMenus.kt) -->
+    <string name="quick_wifi">Wi-Fi</string>
+    <string name="quick_airplane">Airplane Mode</string>
+    <string name="quick_mobile_data">Mobile Data</string>
+    <string name="quick_bluetooth">Bluetooth</string>
+    <string name="quick_hotspot">Mobile Hotspot</string>
+    <string name="quick_display">Display &amp; Brightness</string>
+    <string name="quick_on">On</string>
+    <string name="quick_off">Off</string>
 
     <!-- Settings structure (hub → category → group) -->
     <string name="cat_advanced">Advanced</string>

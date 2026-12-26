@@ -8,15 +8,16 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
+import com.flipos.launcher.activities.NoticesActivity
 import com.flipos.launcher.util.CategoryApps
+import com.flipos.launcher.util.KyoceraShortcuts
 
 /**
  * Icons bundled with the launcher itself (res/drawable-nodpi), offered in the
  * per-app icon picker. The generated "ic_" set (tools/icons, see
  * [BuiltInIconMap]) comes first: flat-colored glyphs on a 50% black tile,
- * which the one-time
- * "Use Flip Launcher icons" action ([autoAssignments]) puts on matching apps. The
- * older hand-made icons follow.
+ * put on matching apps by default ([assignNewApps]) and by "Use Flip Launcher
+ * icons" ([autoAssignments]). The older hand-made icons follow.
  */
 object BuiltInIcons {
 
@@ -56,11 +57,15 @@ object BuiltInIcons {
     )
 
     /**
-     * Icons the first version of "Use Flip Launcher icons" put on the
-     * launcher's own entries, which keep their own icons now - see
-     * AppRepository's one-time [LauncherPrefs.isOwnEntryIconsReset] cleanup.
+     * The launcher's own drawer entries (activity -> icon). Not rules in
+     * icons.csv: the Cadence build has another package name.
      */
-    val OWN_ENTRY_AUTO_NAMES = setOf("ic_notices", "ic_tools", "ic_media_center", "ic_quick_settings")
+    private val OWN_ENTRY_ICONS = mapOf(
+        NoticesActivity::class.java.name to "ic_notices",
+        KyoceraShortcuts.TOOLS_ALIAS to "ic_tools",
+        KyoceraShortcuts.MEDIA_CENTER_ALIAS to "ic_media_center",
+        KyoceraShortcuts.QUICK_SETTINGS_ALIAS to "ic_quick_settings",
+    )
 
     fun names(): List<String> = BuiltInIconMap.ENTRIES.map { it.name } + LEGACY_NAMES
 
@@ -130,6 +135,10 @@ object BuiltInIcons {
             })
         }
         val result = LinkedHashMap<String, String>()
+        for ((activity, name) in OWN_ENTRY_ICONS) {
+            val key = ComponentName(context.packageName, activity).flattenToString()
+            if (key in launchable && !userPicked(key)) result[key] = name
+        }
         for (entry in BuiltInIconMap.ENTRIES) {
             for (rule in entry.rules) {
                 val keys = try {
@@ -139,13 +148,34 @@ object BuiltInIcons {
                 }
                 for (key in keys) {
                     if (key !in launchable || key in result || userPicked(key)) continue
-                    // The launcher's own entries (Notices, Kyocera menus) keep their own icons.
-                    if (ComponentName.unflattenFromString(key)?.packageName == context.packageName) continue
                     result[key] = entry.name
                 }
             }
         }
         return result
+    }
+
+    /**
+     * Gives every app not seen before the launcher's icon, if one matches, so
+     * the app list looks uniform from the start and stays so as apps are
+     * added. Each app is handled once: afterwards its icon is the user's.
+     * True if any icon changed. Does real work - call it off the main thread.
+     */
+    @Synchronized
+    @Suppress("DEPRECATION") // int-flags overload kept for minSdk 21 compatibility
+    fun assignNewApps(context: Context, prefs: LauncherPrefs): Boolean {
+        if (!prefs.isAutoIconsEnabled()) return false
+        val launchable = context.packageManager
+            .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .mapNotNull { it.activityInfo }
+            .mapTo(HashSet()) { ComponentName(it.packageName, it.name).flattenToString() }
+        val seen = prefs.getAutoIconsSeen()
+        val new = launchable - seen
+        if (new.isEmpty()) return false
+        val assignments = autoAssignments(context, prefs).filterKeys { it in new }
+        if (assignments.isNotEmpty()) applyAssignments(prefs, assignments)
+        prefs.setAutoIconsSeen(seen + new)
+        return assignments.isNotEmpty()
     }
 
     /** Writes [assignments] (from [autoAssignments]) as ordinary per-app icon choices. */

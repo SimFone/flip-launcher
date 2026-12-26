@@ -26,10 +26,7 @@ class AppearanceSettingsActivity : BaseListActivity() {
         actions[ID_WALLPAPER] = { startActivity(Intent(this, WallpaperPickerActivity::class.java)) }
         actions[ID_ACCENT] = { chooseAccentColor() }
         actions[ID_THEME] = { chooseTheme() }
-        actions[ID_WHITE_MODE] = {
-            prefs.setWhiteModeEnabled(!prefs.isWhiteModeEnabled())
-            refreshRows()
-        }
+        actions[ID_DRAWER_BACKGROUND] = { chooseDrawerBackground() }
         actions[ID_REPLACE_ICONS] = { chooseAppIcons() }
         actions[ID_SIZE] = { chooseIconSize() }
 
@@ -81,10 +78,10 @@ class AppearanceSettingsActivity : BaseListActivity() {
                     chevron = true,
                 ),
                 Row(
-                    id = ID_WHITE_MODE,
-                    title = getString(R.string.settings_white_mode),
-                    subtitle = getString(R.string.settings_white_mode_sub),
-                    toggle = prefs.isWhiteModeEnabled(),
+                    id = ID_DRAWER_BACKGROUND,
+                    title = getString(R.string.settings_drawer_background),
+                    subtitle = getString(prefs.getDrawerBackground().labelRes),
+                    chevron = true,
                 ),
                 Row(
                     id = ID_REPLACE_ICONS,
@@ -105,6 +102,19 @@ class AppearanceSettingsActivity : BaseListActivity() {
         adapter.rowAt(position)?.id?.let { actions[it]?.invoke() }
     }
 
+    private fun chooseDrawerBackground() {
+        val options = LauncherPrefs.DrawerBackground.entries
+        val labels = options.map { getString(it.labelRes) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_drawer_background)
+            .setSingleChoiceItems(labels, options.indexOf(prefs.getDrawerBackground())) { dialog, which ->
+                prefs.setDrawerBackground(options[which])
+                refreshRows()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
     /** App Icons: a one-time switch to the launcher's icons, or back to every app's own. */
     private fun chooseAppIcons() {
         val items = arrayOf(getString(R.string.app_icons_use_flip), getString(R.string.app_icons_restore))
@@ -114,10 +124,11 @@ class AppearanceSettingsActivity : BaseListActivity() {
             .show()
     }
 
-    /** Clears every custom icon - the replaced ones and any picked by hand. */
+    /** Clears every custom icon - the replaced ones and any picked by hand - and stops giving new apps ours. */
     private fun restoreSystemIcons() {
         val count = prefs.iconOverrideCount()
         if (count == 0) {
+            prefs.setAutoIconsEnabled(false)
             Toast.makeText(this, R.string.restore_icons_none, Toast.LENGTH_SHORT).show()
             return
         }
@@ -125,6 +136,7 @@ class AppearanceSettingsActivity : BaseListActivity() {
             .setTitle(R.string.restore_icons_confirm_title)
             .setMessage(getString(R.string.restore_icons_confirm_message, count))
             .setPositiveButton(R.string.restore_icons_confirm) { _, _ ->
+                prefs.setAutoIconsEnabled(false)
                 prefs.clearAllIconOverrides()
                 Toast.makeText(this, R.string.restore_icons_done, Toast.LENGTH_SHORT).show()
             }
@@ -140,6 +152,7 @@ class AppearanceSettingsActivity : BaseListActivity() {
     private fun replaceAppIcons() {
         val assignments = BuiltInIcons.autoAssignments(this, prefs)
         if (assignments.isEmpty()) {
+            prefs.setAutoIconsEnabled(true)
             Toast.makeText(this, R.string.replace_icons_none, Toast.LENGTH_SHORT).show()
             return
         }
@@ -147,6 +160,7 @@ class AppearanceSettingsActivity : BaseListActivity() {
             .setTitle(R.string.replace_icons_confirm_title)
             .setMessage(getString(R.string.replace_icons_confirm_message, assignments.size))
             .setPositiveButton(R.string.replace_icons_confirm) { _, _ ->
+                prefs.setAutoIconsEnabled(true)
                 BuiltInIcons.applyAssignments(prefs, assignments)
                 Toast.makeText(this, getString(R.string.replace_icons_done, assignments.size), Toast.LENGTH_SHORT).show()
             }
@@ -208,7 +222,7 @@ class AppearanceSettingsActivity : BaseListActivity() {
         private const val ID_WALLPAPER = "wallpaper"
         private const val ID_ACCENT = "accent"
         private const val ID_THEME = "theme"
-        private const val ID_WHITE_MODE = "white_mode"
+        private const val ID_DRAWER_BACKGROUND = "drawer_background"
         private const val ID_REPLACE_ICONS = "replace_icons"
         private const val ID_SIZE = "size"
     }

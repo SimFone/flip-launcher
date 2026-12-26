@@ -215,10 +215,6 @@ class LauncherPrefs(context: Context) {
      * Whether the one-time cleanup that removes the built-in icons the old
      * automatic pass ([isBuiltInIconsApplied]) put on common apps has run.
      */
-    /** Whether the one-time reset of the launcher's own entries to their own icons has run. */
-    fun isOwnEntryIconsReset(): Boolean = prefs.getBoolean(KEY_OWN_ENTRY_ICONS_RESET, false)
-    fun setOwnEntryIconsReset() = prefs.edit().putBoolean(KEY_OWN_ENTRY_ICONS_RESET, true).apply()
-
     fun isAutoIconsReverted(): Boolean = prefs.getBoolean(KEY_AUTO_ICONS_REVERTED, false)
 
     fun setAutoIconsReverted() {
@@ -251,8 +247,8 @@ class LauncherPrefs(context: Context) {
 
     // ----------------------------------------------------- App drawer layout
 
-    /** Whether the app drawer shows a single-column list instead of an icon grid. */
-    fun isDrawerListViewEnabled(): Boolean = prefs.getBoolean(KEY_DRAWER_LIST_VIEW, true)
+    /** Whether the app drawer shows a single-column list instead of the default icon grid. */
+    fun isDrawerListViewEnabled(): Boolean = prefs.getBoolean(KEY_DRAWER_LIST_VIEW, false)
 
     fun setDrawerListViewEnabled(enabled: Boolean) =
         prefs.edit().putBoolean(KEY_DRAWER_LIST_VIEW, enabled).apply()
@@ -346,12 +342,24 @@ class LauncherPrefs(context: Context) {
      */
     fun pruneIconOverridesForPackage(packageName: String) {
         // Override keys are "icon_override_<pkg>/<class>"; match the package prefix.
+        setAutoIconsSeen(getAutoIconsSeen().filterNot { it.startsWith("$packageName/") }.toSet())
         val prefix = "$KEY_ICON_OVERRIDE_PREFIX$packageName/"
         val stale = prefs.all.keys.filter { it.startsWith(prefix) }
         if (stale.isEmpty()) return
         prefs.edit().apply { stale.forEach { remove(it) } }.apply()
         AppRepository.invalidateIconCaches()
     }
+
+    /**
+     * Whether apps get the launcher's own icon the first time they're seen
+     * ([BuiltInIcons.assignNewApps]). On until "Restore system icons".
+     */
+    fun isAutoIconsEnabled(): Boolean = prefs.getBoolean(KEY_AUTO_ICONS, true)
+    fun setAutoIconsEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_AUTO_ICONS, enabled).apply()
+
+    /** App keys [BuiltInIcons.assignNewApps] has dealt with, so an icon the user puts back stays back. */
+    fun getAutoIconsSeen(): Set<String> = prefs.getStringSet(KEY_AUTO_ICONS_SEEN, null)?.toSet() ?: emptySet()
+    fun setAutoIconsSeen(keys: Set<String>) = prefs.edit().putStringSet(KEY_AUTO_ICONS_SEEN, HashSet(keys)).apply()
 
     /** How many apps have a custom icon. */
     fun iconOverrideCount(): Int = prefs.all.keys.count { it.startsWith(KEY_ICON_OVERRIDE_PREFIX) }
@@ -390,12 +398,20 @@ class LauncherPrefs(context: Context) {
         prefs.edit().putString(KEY_THEME_MODE, mode.key).apply()
     }
 
-    /** Whether the App Drawer shows dark text on plain light gray instead of the dimmed wallpaper. */
-    fun isWhiteModeEnabled(): Boolean = prefs.getBoolean(KEY_WHITE_MODE, false)
+    /**
+     * What the App Drawer sits on: light gray unless the user chose otherwise.
+     * Before this setting there was a White Mode switch; one turned back off
+     * by hand was a choice of the wallpaper.
+     */
+    fun getDrawerBackground(): DrawerBackground {
+        val stored = prefs.getString(KEY_DRAWER_BACKGROUND, null)
+        if (stored == null && !prefs.getBoolean(KEY_WHITE_MODE, true)) return DrawerBackground.WALLPAPER
+        return DrawerBackground.entries.find { it.key == stored } ?: DrawerBackground.LIGHT_GRAY
+    }
 
-    fun setWhiteModeEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_WHITE_MODE, enabled).apply()
-        // White mode draws icon tiles solid (see IconShapeRenderer).
+    fun setDrawerBackground(background: DrawerBackground) {
+        prefs.edit().putString(KEY_DRAWER_BACKGROUND, background.key).apply()
+        // A plain background draws icon tiles solid (see IconShapeRenderer).
         AppRepository.invalidateIconCaches()
     }
 
@@ -448,7 +464,7 @@ class LauncherPrefs(context: Context) {
      * [com.flipos.launcher.activities.BaseListActivity]) - Home and the App
      * Drawer are unaffected, since their wallpaper scrim is about legibility
      * over an arbitrary photo, not a light/dark choice (the drawer's own
-     * light look is [isWhiteModeEnabled]).
+     * background is [DrawerBackground]).
      * [themeRes] is a full theme (via `Activity.setTheme()`), not a runtime
      * overlay like [AccentColor.themeOverlayRes] - a real AlertDialog needs
      * the AppCompat.Light family itself to render its own chrome light too.
@@ -456,6 +472,22 @@ class LauncherPrefs(context: Context) {
     enum class ThemeMode(val key: String, val labelRes: Int, val themeRes: Int) {
         DARK("dark", R.string.theme_mode_dark, 0),
         LIGHT("light", R.string.theme_mode_light, R.style.Theme_FlipLauncher_Light),
+    }
+
+    /**
+     * The App Drawer's background: a plain color, or ([colorRes] 0) the dimmed
+     * wallpaper. [isLight] ones get dark text (Theme.FlipLauncher.Drawer.White).
+     */
+    enum class DrawerBackground(val key: String, val labelRes: Int, val colorRes: Int, val isLight: Boolean) {
+        LIGHT_GRAY("light_gray", R.string.drawer_bg_light_gray, R.color.drawer_bg_light_gray, true),
+        WHITE("white", R.string.drawer_bg_white, R.color.drawer_bg_white, true),
+        CREAM("cream", R.string.drawer_bg_cream, R.color.drawer_bg_cream, true),
+        LIGHT_BLUE("light_blue", R.string.drawer_bg_light_blue, R.color.drawer_bg_light_blue, true),
+        LIGHT_GREEN("light_green", R.string.drawer_bg_light_green, R.color.drawer_bg_light_green, true),
+        DARK_GRAY("dark_gray", R.string.drawer_bg_dark_gray, R.color.drawer_bg_dark_gray, false),
+        NAVY("navy", R.string.drawer_bg_navy, R.color.drawer_bg_navy, false),
+        BLACK("black", R.string.drawer_bg_black, R.color.drawer_bg_black, false),
+        WALLPAPER("wallpaper", R.string.drawer_bg_wallpaper, 0, false),
     }
 
     companion object {
@@ -512,7 +544,6 @@ class LauncherPrefs(context: Context) {
         private const val SPEED_DIAL_SEPARATOR = "::"
         private const val KEY_APP_ORDER_V4_SEEDED = "app_order_v4_seeded"
         private const val KEY_AUTO_ICONS_REVERTED = "auto_icons_reverted"
-        private const val KEY_OWN_ENTRY_ICONS_RESET = "own_entry_icons_reset"
         private const val KEY_SETTINGS_CHOOSER = "settings_chooser"
         private const val KEY_ICON_SIZE_PERCENT = "icon_size_percent"
         private const val KEY_RIGHT_KEY_APP = "right_key_app"
@@ -535,7 +566,10 @@ class LauncherPrefs(context: Context) {
         private const val KEY_ICON_OVERRIDE_PREFIX = "icon_override_"
         private const val KEY_ACCENT_COLOR = "accent_color"
         private const val KEY_THEME_MODE = "theme_mode"
-        private const val KEY_WHITE_MODE = "white_mode"
+        private const val KEY_WHITE_MODE = "white_mode" // replaced by KEY_DRAWER_BACKGROUND
+        private const val KEY_DRAWER_BACKGROUND = "drawer_background"
+        private const val KEY_AUTO_ICONS = "auto_flip_icons"
+        private const val KEY_AUTO_ICONS_SEEN = "auto_flip_icons_seen"
         private const val ICON_OVERRIDE_SEPARATOR = "::"
         private const val KEY_WRAP_DISABLED = "wrap_disabled_apps"
         private const val KEY_APP_ORDER = "app_order"

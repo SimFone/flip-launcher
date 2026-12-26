@@ -3,7 +3,6 @@ package com.flipos.launcher.util
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import com.flipos.launcher.data.LauncherPrefs
 
 /**
@@ -29,7 +28,7 @@ object DefaultKeys {
             (CategoryApps.calendarPackage(context)?.let { mainKey(context, it) } ?: firstPackage("com.android.calendar"))
                 ?.let { prefs.setDpadLeftApp(it) }
         }
-        if (prefs.getDpadRightApp() == null && installed(context, KyoceraShortcuts.KYOCERA_HOME_PACKAGE)) {
+        if (prefs.getDpadRightApp() == null && KyoceraShortcuts.isSupported(context)) {
             prefs.setDpadRightApp(ComponentName(context.packageName, KyoceraShortcuts.QUICK_SETTINGS_ALIAS).flattenToString())
         }
         if (prefs.getDpadDownApp() == null) {
@@ -57,12 +56,5 @@ object DefaultKeys {
             ?.let { mainKey(context, it.packageName) }
     } catch (e: Exception) {
         null
-    }
-
-    private fun installed(context: Context, packageName: String): Boolean = try {
-        context.packageManager.getPackageInfo(packageName, 0)
-        true
-    } catch (e: PackageManager.NameNotFoundException) {
-        false
     }
 }

@@ -97,16 +97,16 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- App drawer in white mode (LauncherPrefs.isWhiteModeEnabled): dark text
-         on plain light gray, no wallpaper. Applied with setTheme(). Accents
+    <!-- App drawer on a light background (LauncherPrefs.DrawerBackground): dark text
+         on a plain color, light gray by default. Applied with setTheme(). Accents
          are too pale for a small dot on gray, so the current page's dot is
          dark. -->
     <style name="Theme.FlipLauncher.Drawer.White" parent="Theme.FlipLauncher.Light">
         <item name="flipTextSecondary">@color/kai_text_light</item>
         <item name="flipPageDotActive">@color/kai_text_light</item>
         <item name="flipPageDot">@color/kai_white_mode_dot</item>
-        <item name="android:windowBackground">@color/kai_white_mode_bg</item>
-        <item name="android:navigationBarColor">@color/kai_white_mode_bg</item>
+        <item name="android:windowBackground">@color/drawer_bg_light_gray</item>
+        <item name="android:navigationBarColor">@color/drawer_bg_light_gray</item>
     </style>
 
     <!-- Accent color overlays applied at runtime (see LauncherPrefs.AccentColor)

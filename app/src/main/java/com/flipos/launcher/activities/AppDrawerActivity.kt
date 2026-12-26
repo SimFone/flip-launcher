@@ -4,12 +4,14 @@ import com.flipos.launcher.R
 
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -75,8 +77,8 @@ class AppDrawerActivity : AppCompatActivity() {
     /** The accent color applied this onCreate, so [onResume] can detect a change and [recreate]. */
     private var appliedAccentColor: LauncherPrefs.AccentColor? = null
 
-    /** White mode as applied this onCreate, so [onResume] can detect a change and [recreate]. */
-    private var whiteMode = false
+    /** The background applied this onCreate, so [onResume] can detect a change and [recreate]. */
+    private var background = LauncherPrefs.DrawerBackground.LIGHT_GRAY
 
     private val loader = BackgroundLoader()
 
@@ -94,10 +96,13 @@ class AppDrawerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = LauncherPrefs(this)
-        whiteMode = prefs.isWhiteModeEnabled()
+        background = prefs.getDrawerBackground()
         // Before super.onCreate(), like BaseListActivity's light theme.
-        if (whiteMode) setTheme(R.style.Theme_FlipLauncher_Drawer_White)
+        if (background.isLight) setTheme(R.style.Theme_FlipLauncher_Drawer_White)
         super.onCreate(savedInstanceState)
+        if (background.colorRes != 0) {
+            window.setBackgroundDrawable(ColorDrawable(ContextCompat.getColor(this, background.colorRes)))
+        }
         val accent = prefs.getAccentColor()
         appliedAccentColor = accent
         if (accent.themeOverlayRes != 0) theme.applyStyle(accent.themeOverlayRes, true)
@@ -114,7 +119,7 @@ class AppDrawerActivity : AppCompatActivity() {
         findViewById<View>(android.R.id.content).applyFakeBold()
 
         // The window shows the wallpaper through a translucent overlay (see
-        // Theme.FlipLauncher.Drawer), or plain light gray in white mode; these two would otherwise paint over it
+        // Theme.FlipLauncher.Drawer), or a plain color (DrawerBackground); these two would otherwise paint over it
         // with their own solid bar, breaking the edge-to-edge KaiOS look.
         titleView.setBackgroundColor(Color.TRANSPARENT)
         softKeys.setBackgroundColor(Color.TRANSPARENT)
@@ -135,7 +140,7 @@ class AppDrawerActivity : AppCompatActivity() {
             iconSizePercent = prefs.getIconSizePercent(),
             hasNotification = ::hasNotification,
             isMoving = { it.key == movingKey },
-            onLightBackground = whiteMode,
+            onLightBackground = background.isLight,
         )
         listAdapter = ListRowAdapter(
             onClick = { pos -> currentPageItems.getOrNull(pos)?.let { launchFromGrid(it.key) } },
@@ -157,7 +162,7 @@ class AppDrawerActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (prefs.getAccentColor() != appliedAccentColor || prefs.isWhiteModeEnabled() != whiteMode) {
+        if (prefs.getAccentColor() != appliedAccentColor || prefs.getDrawerBackground() != background) {
             recreate()
             return
         }
@@ -174,7 +179,7 @@ class AppDrawerActivity : AppCompatActivity() {
         returnToKey = null
         refresh()
         window.hideNavigationBar()
-        if (!whiteMode) applyWallpaperScrim()
+        if (background == LauncherPrefs.DrawerBackground.WALLPAPER) applyWallpaperScrim()
         NotificationCounts.addListener(dotListener)
         NotificationStore.addListener(dotListener)
     }

@@ -3,6 +3,7 @@ package com.flipos.launcher.util
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 
 /**
  * App-drawer entries for Kyocera's own Home menus (Media Center, Tools, Quick
@@ -12,8 +13,9 @@ import android.content.pm.PackageManager
  * Tools name the Kyocera component to open in `target` meta-data (see
  * AndroidManifest.xml); Quick Settings differs by model.
  *
- * Component names were captured on the E4610; other Kyocera models may lack
- * some of them, in which case the trampoline just toasts "Not available".
+ * Component names were captured on the E4610. Where a menu can't open (another
+ * model, or Kyocera's Home app disabled or removed, as on phones set up with
+ * only this launcher) the trampoline opens the launcher's own ([PhoneMenus]).
  *
  * On Android 9+ (E4810/E4811) Kyocera Home's Quick Settings menu can't open
  * Airplane mode, Bluetooth or Hotspot unless Kyocera Home is the default
@@ -34,19 +36,25 @@ object KyoceraShortcuts {
     val ALIASES = setOf(MEDIA_CENTER_ALIAS, TOOLS_ALIAS, QUICK_SETTINGS_ALIAS)
 
     /**
-     * Shows the aliases in the drawer only on phones that have Kyocera's Home
-     * app, so other devices don't get three dead icons. Cheap and idempotent:
-     * only writes a setting when the state actually changes.
+     * Whether this phone gets the three menus: any Kyocera, whatever has been
+     * done to its Home app, or any phone that has that app.
      */
-    fun syncEnabled(context: Context) {
-        val pm = context.packageManager
-        val present = try {
-            pm.getPackageInfo(KYOCERA_HOME_PACKAGE, 0)
+    fun isSupported(context: Context): Boolean =
+        Build.MANUFACTURER.trim().equals("KYOCERA", ignoreCase = true) || try {
+            context.packageManager.getPackageInfo(KYOCERA_HOME_PACKAGE, 0)
             true
         } catch (e: PackageManager.NameNotFoundException) {
             false
         }
-        val wanted = if (present) {
+
+    /**
+     * Shows the aliases in the drawer only on phones that get the menus
+     * ([isSupported]). Cheap and idempotent: only writes a setting when the
+     * state actually changes.
+     */
+    fun syncEnabled(context: Context) {
+        val pm = context.packageManager
+        val wanted = if (isSupported(context)) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         } else {
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED

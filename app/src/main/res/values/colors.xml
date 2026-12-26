@@ -20,8 +20,16 @@
     <color name="kai_text_secondary_light">#5B6270</color>
     <color name="kai_divider_light">#DCDFE4</color>
 
-    <!-- White mode's app list background (Theme.FlipLauncher.Drawer.White). -->
-    <color name="kai_white_mode_bg">#E8EAED</color>
+    <!-- App list backgrounds (LauncherPrefs.DrawerBackground); the light ones
+         use Theme.FlipLauncher.Drawer.White. -->
+    <color name="drawer_bg_light_gray">#E8EAED</color>
+    <color name="drawer_bg_white">#FFFFFF</color>
+    <color name="drawer_bg_cream">#F5EBD8</color>
+    <color name="drawer_bg_light_blue">#D3E5F7</color>
+    <color name="drawer_bg_light_green">#D8EBD5</color>
+    <color name="drawer_bg_dark_gray">#3B4048</color>
+    <color name="drawer_bg_navy">#14284B</color>
+    <color name="drawer_bg_black">#000000</color>
     <color name="kai_white_mode_dot">#A3A9B3</color>
 
     <!-- Rainbow accent color presets, selectable in Settings. All kept light

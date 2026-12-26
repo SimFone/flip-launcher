@@ -42,8 +42,8 @@ wallpaper or shortcut-key settings and the launcher's own version pops up.
 The Call key opens the call log of whatever phone app you use.
 
 **Your apps, your way.** Arrange the app grid, hide what you never use, and
-give every app a matching icon from the launcher's own set in one step. Or keep
-the originals.
+pick the background color. Every app gets a matching icon from the launcher's own
+set, or you can keep the originals.
 
 **Keeps itself up to date.** Once a week it checks for a new version and offers
 to install it.

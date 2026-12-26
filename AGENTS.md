@@ -147,6 +147,11 @@ person's laptop.
   `jp.kyocera.settings.nfp/.core.Settings$QuickSettingsActivity` (action
   `jp.kyocera.settings.programmablekey.action.SHORTCUTS`, what the phone's
   programmable-key shortcut sends), which works under any launcher.
+  Phones set up for the launcher often have Kyocera Home disabled, which
+  `getPackageInfo` still finds but none of whose screens open. So the shortcut
+  checks each screen with `PhoneMenus.canOpen` and otherwise opens the
+  launcher's own menu (`PhoneMenuActivity`; contents in `util/PhoneMenus.kt`,
+  taken from Kyocera's).
   **Per-model differences live in `util/DeviceProfile.kt`** (matched on
   `Build.MANUFACTURER` + `Build.MODEL`; nothing else checks the model): the
   Quick Settings activities to try, and the file manager, which is
@@ -329,14 +334,15 @@ Key pieces:
   it and fades out ~48dp below, so there's no hard edge. The drawer's focused icon
   gets a ring in its own color (`SquircleDrawable` ring mode), never a fill
   behind it, which washed out icons drawn in that color.
-- **White Mode** (Appearance, `LauncherPrefs.isWhiteModeEnabled`, off by
-  default) affects only the App Drawer: `setTheme` to
-  `Theme.FlipLauncher.Drawer.White`, no wallpaper or scrim. It's separate from
+- **App List Background** (Appearance, `LauncherPrefs.DrawerBackground`, light
+  gray by default; it replaced the White Mode switch) affects only the App
+  Drawer: a plain color, or the dimmed wallpaper. Light ones `setTheme` to
+  `Theme.FlipLauncher.Drawer.White`. It's separate from
   Theme (Light/Dark), which covers the settings screens. Anything drawn in the
   drawer must take its colors from the `flip*` theme attributes, not `kai_*`.
-  It also makes see-through icon tiles solid (`IconShapeRenderer`'s
-  `solidTile`), and the grid highlights the focused app with a solid accent
-  tile instead of a ring.
+  A plain color also makes see-through icon tiles solid (`IconShapeRenderer`'s
+  `solidTile`), and on light ones the grid highlights the focused app with a
+  solid accent tile instead of a ring.
 - `IconShapeRenderer` masks app icons into a fixed squircle (adaptive icons
   composite their own fg/bg layers then get clipped; legacy icons are drawn
   on a 75%-opaque dark gray tile). Icon shape, the plain-icon background and
@@ -360,13 +366,14 @@ Icon.
   `tools/icons/README.md`), which rewrites the PNGs and
   `data/BuiltInIconMap.kt`. `BuiltInIcons.loadIcon` returns them as
   `FullBleedIcon`, which `IconShapeRenderer` draws at full size with no gray
-  legacy tile behind it. The match rules feed Appearance →
-  App Icons → Use Flip Launcher icons, a one-time action that writes ordinary
-  per-app overrides (skipping apps with one already, and never the
-  launcher's own entries - Notices, Quick Settings, Media Center, Tools keep
-  their own icons); App Icons → Restore
-  system icons clears every override. There is no automatic or on/off icon
-  theming.
+  legacy tile behind it. By default every app gets its matching icon the first
+  time it's seen (`BuiltInIcons.assignNewApps`, from Home and the app list),
+  written as an ordinary per-app override, so an icon the user changes or
+  resets stays that way; icons already picked are kept. The launcher's own
+  entries (Notices, Quick Settings, Media Center, Tools) are matched in
+  `BuiltInIcons.OWN_ENTRY_ICONS`. App Icons → Restore system icons clears
+  every override and stops this for new apps; Use Flip Launcher icons applies
+  them to everything again and turns it back on.
 - **Older icons and wallpapers**: drop the PNG/JPG in, then add the filename
   (no extension) to `BuiltInIcons.LEGACY_NAMES` in `data/BuiltInIcons.kt` or
   `BuiltInWallpapers.NAMES` in `data/BuiltInWallpapers.kt`. Resources aren't

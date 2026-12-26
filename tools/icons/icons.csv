@@ -8,7 +8,7 @@
 # (Notices, Quick Settings, Media Center, Tools) are never matched: they keep
 # their own icons.
 phone,phone,green,cat:dialer label:Phone
-dialpad,dialpad,green,
+dialpad,dialpad,green,cmp:com.android.dialer/com.android.dialer.speeddial.SpeedDialActivity cmp:com.android.dialer/com.android.dialer.app.speeddial.SpeedDialActivity label:Speed_Dial
 call_log,phone-log,teal,cmp:com.android.dialer/com.android.dialer.calllog.CallLogActivityKc cmp:com.android.dialer/com.android.dialer.app.calllog.CallLogActivityKc label:Call_Log label:Call_History label:Recent_Calls
 voicemail,voicemail,blue,
 contacts,account-box,orange,cat:contacts pkg:com.android.contacts label:Contacts
@@ -28,13 +28,13 @@ notes,note-text,amber,pkg:jp.kyocera.memo label:Notes label:Notepad label:Memo
 tasks,checkbox-marked-circle-outline,blue,
 recorder,microphone,pink,pkg:jp.kyocera.kc_soundrecorder pkg:com.android.soundrecorder label:Sound_Recorder label:Voice_Recorder label:Recorder
 flashlight,flashlight,charcoal,pkg:com.kyocera.flashlight label:Flashlight
-converter,ruler,green,
+converter,ruler,green,pkg:com.kyocera.unitconverter label:Unit_Converter
 translate,translate,blue,pkg:com.turbotranslate.app label:Translate
 compass,compass,red,
 qr_scanner,qrcode-scan,charcoal,
 tools,toolbox,orange,
 wrench,wrench,gray,
-camera,camera,gray,cat:camera pkg:jp.kyocera.camera label:Camera
+camera,camera,gray,cat:camera pkg:jp.kyocera.camera pkg:jp.kyocera.cameraAFP label:Camera
 gallery,image-multiple,purple,cat:gallery pkg:jp.kyocera.gallery.launcher pkg:jp.kyocera.gallery pkg:com.android.gallery3d label:Gallery label:Photos label:Pictures
 photos,image,sky,
 video,play-circle,purple,label:Videos label:Video_Player
@@ -47,12 +47,12 @@ podcasts,podcast,purple,
 audiobooks,book-music,brown,
 tv,television,navy,
 browser,web,blue,pkg:com.android.browser label:Browser label:Internet
-navigation,navigation,blue,
+navigation,navigation,blue,pkg:org.simfone.nav pkg:com.android.cts.simfone.nav
 maps,map-marker,green,
 weather,weather-partly-cloudy,white,pkg:com.flipweather.app label:Weather
 wifi,wifi,blue,
 bluetooth,bluetooth,navy,
-hotspot,access-point,orange,
+hotspot,access-point,orange,label:Mobile_Hotspot label:Hotspot
 airplane_mode,airplane,sky,
 cloud,cloud,sky,
 settings,cog,slate,cat:settings pkg:jp.kyocera.settings.nfp pkg:com.android.settings label:Settings
@@ -69,7 +69,7 @@ security,shield-lock,navy,
 lock,lock,navy,
 passwords,key,amber,
 accessibility,human,blue,
-search,magnify,slate,
+search,magnify,slate,pkg:com.android.quicksearchbox label:Search
 book,book-open-variant,brown,
 bible,book-cross,brown,
 church,church,brown,
@@ -88,7 +88,7 @@ medication,pill,pink,
 emergency,hospital-box,red,
 scale,scale-bathroom,teal,
 bank,bank,navy,
-wallet,wallet,brown,
+wallet,wallet,brown,pkg:com.kyocera.tipcalculator label:Tip_Calculator
 stocks,chart-line,green,
 shopping,cart,orange,
 store,storefront,teal,

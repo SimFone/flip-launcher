@@ -268,7 +268,18 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The launcher's own version of those menus, for phones whose Kyocera
+             Home app is disabled, removed or different (util/PhoneMenus.kt).
+             A task of its own, restarted each time: otherwise a menu left open
+             comes back in place of the one just picked. -->
+        <activity
+            android:name=".activities.PhoneMenuActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.flipos.launcher.menu" />
 
         <activity-alias
             android:name=".activities.MediaCenterShortcut"

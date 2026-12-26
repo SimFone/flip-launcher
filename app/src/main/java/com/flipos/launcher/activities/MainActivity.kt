@@ -32,6 +32,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import com.flipos.launcher.data.AppRepository
+import com.flipos.launcher.data.BuiltInIcons
 import com.flipos.launcher.data.LauncherPrefs
 import com.flipos.launcher.data.NotificationKind
 import com.flipos.launcher.data.NotificationStore
@@ -211,6 +212,9 @@ class MainActivity : AppCompatActivity() {
     /** Measures the wallpaper for [applyWallpaperScrim]; separate from [loader] so neither cancels the other. */
     private val scrimLoader = BackgroundLoader()
 
+    /** For [giveNewAppsIcons]; separate so no other load cancels it. */
+    private val iconLoader = BackgroundLoader()
+
     /** Separate from [loader] so its other loads can't supersede an update check/download. */
     private val updateLoader = BackgroundLoader()
 
@@ -230,6 +234,7 @@ class MainActivity : AppCompatActivity() {
             }
             AppRepository.invalidateIconCaches()
             refreshDirectionalPod()
+            giveNewAppsIcons()
         }
     }
 
@@ -323,6 +328,7 @@ class MainActivity : AppCompatActivity() {
         refreshLeftKeyLabel()
         refreshRightKeyLabel()
         refreshDirectionalPod()
+        giveNewAppsIcons()
         focusAppMenu()
         NotificationStore.addListener(notifListener)
         updateNotifBanner()
@@ -397,6 +403,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         loader.cancel()
         scrimLoader.cancel()
+        iconLoader.cancel()
         updateLoader.cancel()
         super.onDestroy()
     }
@@ -1031,6 +1038,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Refreshes the D-pad shortcut pod's four icons; the pod itself always stays visible (it also houses the OK button). */
+    /** Gives apps not seen before the launcher's icon, then shows it on the D-pad pod. */
+    private fun giveNewAppsIcons() {
+        val appContext = applicationContext
+        iconLoader.load(
+            produce = { BuiltInIcons.assignNewApps(appContext, prefs) },
+            consume = { changed -> if (changed && !isDestroyed) refreshDirectionalPod() },
+        )
+    }
+
     private fun refreshDirectionalPod() = HomeScreenBinder.bindDpad(this, clock.rootView, prefs)
 
     private fun bindKeyIcon(view: ImageView, key: String?): Boolean = HomeScreenBinder.bindKeyIcon(this, view, key)
