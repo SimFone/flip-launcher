@@ -3,6 +3,7 @@ package com.flipos.launcher.activities
 import com.flipos.launcher.R
 
 import android.app.AlertDialog
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -12,6 +13,7 @@ import com.flipos.launcher.data.AppRepository
 import com.flipos.launcher.data.LauncherPrefs
 import com.flipos.launcher.ui.ListRowAdapter
 import com.flipos.launcher.ui.Row
+import com.flipos.launcher.util.DeviceProfile
 import com.flipos.launcher.util.isSystemSpeedDialReadable
 import com.flipos.launcher.util.openSystemSettings
 import com.flipos.launcher.util.openSystemSpeedDial
@@ -199,9 +201,9 @@ class HomeKeysSettingsActivity : BaseListActivity() {
 
         adapter.submit(
             if (group == GROUP_NAVIGATION) {
-                listOf(
-                    Row(id = ID_LEFT_KEY, title = getString(R.string.settings_left_key), trailing = leftLabel, chevron = true),
-                    Row(id = ID_RIGHT_KEY, title = getString(R.string.settings_right_key), trailing = rightLabel, chevron = true),
+                listOfNotNull(
+                    Row(id = ID_LEFT_KEY, title = getString(R.string.settings_left_key), trailing = leftLabel, chevron = true).takeIf { DeviceProfile.current.hasSoftKeys },
+                    Row(id = ID_RIGHT_KEY, title = getString(R.string.settings_right_key), trailing = rightLabel, chevron = true).takeIf { DeviceProfile.current.hasSoftKeys },
                     Row(id = ID_DPAD_UP, title = getString(R.string.opt_dpad_up), trailing = directionalLabel(KeyEvent.KEYCODE_DPAD_UP), chevron = true),
                     Row(id = ID_DPAD_DOWN, title = getString(R.string.opt_dpad_down), trailing = directionalLabel(KeyEvent.KEYCODE_DPAD_DOWN), chevron = true),
                     Row(id = ID_DPAD_LEFT, title = getString(R.string.opt_dpad_left), trailing = directionalLabel(KeyEvent.KEYCODE_DPAD_LEFT), chevron = true),
@@ -210,13 +212,17 @@ class HomeKeysSettingsActivity : BaseListActivity() {
                     Row(id = ID_MENU_KEY, title = getString(R.string.opt_menu_key), trailing = menuLabel, chevron = true),
                 )
             } else {
-                listOf(
+                // Only the outer buttons this model has.
+                fun extraRow(id: String, title: Int, keyCode: Int) =
+                    Row(id = id, title = getString(title), trailing = extraLabel(keyCode), chevron = true)
+                        .takeIf { keyCode in DeviceProfile.current.outerKeys.values }
+                listOfNotNull(
                     Row(id = ID_CAMERA_KEY, title = getString(R.string.opt_camera_key), trailing = cameraLabel, chevron = true),
                     Row(id = ID_ASSISTANT_KEY, title = getString(R.string.opt_assistant_key), trailing = assistantLabel, chevron = true),
-                    Row(id = ID_EXTRA_1, title = getString(R.string.opt_extra_key_1), trailing = extraLabel(LauncherPrefs.KEYCODE_EXTRA_1), chevron = true),
-                    Row(id = ID_EXTRA_2, title = getString(R.string.opt_extra_key_2), trailing = extraLabel(LauncherPrefs.KEYCODE_EXTRA_2), chevron = true),
-                    Row(id = ID_EXTRA_3, title = getString(R.string.opt_extra_key_3), trailing = extraLabel(LauncherPrefs.KEYCODE_EXTRA_3), chevron = true),
-                    Row(id = ID_EXTRA_4, title = getString(R.string.opt_extra_key_4), trailing = extraLabel(LauncherPrefs.KEYCODE_EXTRA_4), chevron = true),
+                    extraRow(ID_EXTRA_1, R.string.opt_extra_key_1, LauncherPrefs.KEYCODE_EXTRA_1),
+                    extraRow(ID_EXTRA_2, R.string.opt_extra_key_2, LauncherPrefs.KEYCODE_EXTRA_2),
+                    extraRow(ID_EXTRA_3, R.string.opt_extra_key_3, LauncherPrefs.KEYCODE_EXTRA_3),
+                    extraRow(ID_EXTRA_4, R.string.opt_extra_key_4, LauncherPrefs.KEYCODE_EXTRA_4),
                 )
             },
         )
@@ -377,15 +383,20 @@ class HomeKeysSettingsActivity : BaseListActivity() {
 
     /**
      * The phone's own button-assignment screen: the E4610's PTT/key settings
-     * (`com.android.settings/.afp.PttSettings`, confirmed via logcat) where
-     * it exists, else the Settings app with a toast saying where to look.
+     * (`com.android.settings/.afp.PttSettings`, confirmed via logcat) or the
+     * XP3800's Programmable Key where it exists, else the Settings app with a toast saying where to look.
      */
     private fun openSystemKeySettings() {
-        try {
-            startActivity(Intent(ACTION_KYOCERA_PTT_SETTINGS))
-            return
-        } catch (e: Exception) {
-            // Not this model; fall back to the Settings app.
+        for (intent in listOf(
+            Intent(ACTION_KYOCERA_PTT_SETTINGS),
+            Intent(Intent.ACTION_MAIN).setComponent(ComponentName.unflattenFromString(SONIM_KEY_SETTINGS)),
+        )) {
+            try {
+                startActivity(intent)
+                return
+            } catch (e: Exception) {
+                // Not this model; try the next, then the Settings app.
+            }
         }
         Toast.makeText(this, R.string.extra_key_system_toast, Toast.LENGTH_LONG).show()
         openSystemSettings()
@@ -414,6 +425,7 @@ class HomeKeysSettingsActivity : BaseListActivity() {
         private const val ID_EXTRA_4 = "extra_key_4"
         private val EXTRA_ROW_IDS = listOf(ID_EXTRA_1, ID_EXTRA_2, ID_EXTRA_3, ID_EXTRA_4)
         private const val ID_SPEED_DIAL = "speed_dial"
+        private const val SONIM_KEY_SETTINGS = "com.android.settings/.Settings\$ProgrammableKeyActivity"
         private const val ACTION_KYOCERA_PTT_SETTINGS = "kyocera.intent.action.PTT_SETTINGS"
     }
 }

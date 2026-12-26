@@ -28,6 +28,20 @@ class PhoneMenusTest {
     }
 
     @Test
+    fun sonimMediaCenterHasCameraRadioAndFiles() {
+        val apps = arrayOf(
+            "com.android.providers.downloads.ui" to ".DownloadList",
+            "com.android.documentsui" to ".files.FilesActivity",
+            "com.caf.fmradio" to ".FMRadio",
+            "com.borqs.camera" to ".CameraActivity",
+        )
+        assertEquals(
+            listOf("com.borqs.camera", "com.caf.fmradio", "com.android.documentsui", "com.android.providers.downloads.ui"),
+            pick(PhoneMenus.MEDIA_CENTER + PhoneMenus.SONIM_MEDIA_EXTRAS, *apps).map { it.first },
+        )
+    }
+
+    @Test
     fun galleryAndFileManagerShareAPackageOnTheE4610() {
         val gallery = "jp.kyocera.datafolder" to "jp.kyocera.gallery.GalleryActivity"
         val files = "jp.kyocera.datafolder" to "com.cyanogenmod.filemanager.activities.FileManagerTopActivity"

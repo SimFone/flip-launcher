@@ -42,6 +42,7 @@ import com.flipos.launcher.service.NotificationCountService
 import com.flipos.launcher.util.BackgroundLoader
 import com.flipos.launcher.util.CategoryApps
 import com.flipos.launcher.util.DefaultKeys
+import com.flipos.launcher.util.DeviceProfile
 import com.flipos.launcher.util.KEYCODE_ASSISTANT_RAW
 import com.flipos.launcher.util.KyoceraShortcuts
 import com.flipos.launcher.util.PermissionGate
@@ -547,6 +548,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val callLogRunnable = Runnable { openCallLog() }
+
+    /**
+     * Opens the call log, once the key has settled on phones where one press
+     * arrives as several ([DeviceProfile.callBounceMs]): opened at once, the
+     * leftover presses would land in the dialer, where Call dials.
+     */
+    private fun onCallTapped() {
+        val wait = DeviceProfile.current.callBounceMs
+        if (wait == 0L) openCallLog() else assignHandler.postDelayed(callLogRunnable, wait)
+    }
+
     // ----------------------------------------------------------- Key handling
     //
     // Digits 1-9/0 fire their long-press action (dial a speed-dial number,
@@ -631,6 +644,7 @@ class MainActivity : AppCompatActivity() {
             KeyEvent.KEYCODE_STAR, KeyEvent.KEYCODE_NUMPAD_MULTIPLY, KeyEvent.KEYCODE_POUND, KeyEvent.KEYCODE_CALL -> {
                 if (event.repeatCount == 0) {
                     pressedTapKeys.add(keyCode)
+                    if (keyCode == KeyEvent.KEYCODE_CALL) assignHandler.removeCallbacks(callLogRunnable)
                     // Hold # toggles vibrate mode, like the stock Kyocera Home.
                     if (keyCode == KeyEvent.KEYCODE_POUND) {
                         poundHoldFired = false
@@ -697,7 +711,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (pressedTapKeys.remove(keyCode) && !event.isCanceled) {
                     when {
-                        keyCode == KeyEvent.KEYCODE_CALL -> openCallLog()
+                        keyCode == KeyEvent.KEYCODE_CALL -> onCallTapped()
                         isStarKey(keyCode) -> typeDialDigit("*")
                         else -> typeDialDigit("#")
                     }

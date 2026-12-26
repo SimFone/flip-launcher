@@ -8,6 +8,7 @@ import com.flipos.launcher.R
 import com.flipos.launcher.data.AppRepository
 import com.flipos.launcher.data.IconShapeRenderer
 import com.flipos.launcher.data.LauncherPrefs
+import com.flipos.launcher.util.DeviceProfile
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -46,7 +47,15 @@ object HomeScreenBinder {
         root.findViewById<TextView>(R.id.date_line).text = format(best("MMMd"))
     }
 
+    /** Blanks a soft key's label where the phone has no soft keys; its app is on the D-pad there. */
+    private fun hideWithoutSoftKeys(vararg views: View): Boolean {
+        if (DeviceProfile.current.hasSoftKeys) return false
+        views.forEach { it.visibility = View.GONE }
+        return true
+    }
+
     fun bindLeftKey(context: Context, root: View, prefs: LauncherPrefs) {
+        if (hideWithoutSoftKeys(root.findViewById(R.id.softkey_left), root.findViewById(R.id.softkey_left_icon))) return
         val key = prefs.getLeftKeyApp()
         val label = key?.let { AppRepository.resolveComponent(context, it)?.label }
             ?: context.getString(R.string.softkey_contacts)
@@ -55,6 +64,7 @@ object HomeScreenBinder {
     }
 
     fun bindRightKey(context: Context, root: View, prefs: LauncherPrefs) {
+        if (hideWithoutSoftKeys(root.findViewById(R.id.softkey_right), root.findViewById(R.id.softkey_right_icon))) return
         val key = prefs.getRightKeyApp()
         val label = key?.let { AppRepository.resolveComponent(context, it)?.label }
             ?: context.getString(R.string.softkey_messages)

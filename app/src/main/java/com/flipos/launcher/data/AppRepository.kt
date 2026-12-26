@@ -218,15 +218,38 @@ object AppRepository {
             prefs.setAppOrderV4Seeded()
             prefs.setSettingsSeedFixed()
             prefs.setSettingsSlotFixedV2()
+            prefs.setMenuEntriesPlaced()
         } else if (!prefs.isSettingsSeedFixed()) {
             fixSettingsSeed(context, prefs, apps)
         }
         if (!prefs.isSettingsSlotFixedV2()) fixSettingsSlot(context, prefs, apps)
+        if (DeviceProfile.current.ownMenus && !prefs.isMenuEntriesPlaced()) {
+            prefs.setAppOrder(withMenuEntries(prefs.getAppOrder(), apps))
+            prefs.setMenuEntriesPlaced()
+        }
         val order = prefs.getAppOrder()
         if (order.isEmpty()) return apps
         val position = HashMap<String, Int>(order.size)
         order.forEachIndexed { index, key -> position[key] = index }
         return apps.sortedBy { position[it.key] ?: Int.MAX_VALUE }
+    }
+
+    /**
+     * [order] with Media Center, Quick Settings and Tools in the places
+     * [seedAppOrder] gives them on a phone without Notepad, for a phone whose
+     * order was stored before it got those entries.
+     */
+    private fun withMenuEntries(order: List<String>, apps: List<AppInfo>): List<String> {
+        val result = order.toMutableList()
+        for ((alias, position) in listOf(
+            KyoceraShortcuts.MEDIA_CENTER_ALIAS to 4,
+            KyoceraShortcuts.QUICK_SETTINGS_ALIAS to 5,
+            KyoceraShortcuts.TOOLS_ALIAS to 7,
+        )) {
+            val key = apps.firstOrNull { it.activityName == alias }?.key ?: continue
+            if (key !in result) result.add(minOf(position, result.size), key)
+        }
+        return result
     }
 
     /**

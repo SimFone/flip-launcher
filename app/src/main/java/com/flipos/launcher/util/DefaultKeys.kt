@@ -12,24 +12,28 @@ import com.flipos.launcher.data.LauncherPrefs
  * Settings, Down = Notepad, SOS = Weather, PTT = Flashlight, outer END =
  * Timer, outer Speaker = Alarm clock. Each picks the first of its listed
  * packages that's installed; an app this phone lacks leaves the key unset.
+ * A model may have D-pad defaults of its own ([DeviceProfile.homeKeys]).
  */
 object DefaultKeys {
 
     fun seedOnce(context: Context) {
         val prefs = LauncherPrefs(context)
+        // First, so the standard defaults below find the D-pad already filled.
+        if (DeviceProfile.current.homeKeys == DeviceProfile.HomeKeys.SONIM && !prefs.isModelKeysSeeded()) {
+            seedSonimKeys(context, prefs)
+            prefs.setModelKeysSeeded()
+        }
         if (prefs.isDefaultKeysSeeded()) return
         fun firstPackage(vararg packages: String): String? = packages.firstNotNullOfOrNull { mainKey(context, it) }
 
         if (prefs.getDpadUpApp() == null) {
-            (firstPackage("com.kyocera.calculator2", "com.android.calculator2") ?: categoryKey(context, Intent.CATEGORY_APP_CALCULATOR))
-                ?.let { prefs.setDpadUpApp(it) }
+            calculatorKey(context)?.let { prefs.setDpadUpApp(it) }
         }
         if (prefs.getDpadLeftApp() == null) {
-            (CategoryApps.calendarPackage(context)?.let { mainKey(context, it) } ?: firstPackage("com.android.calendar"))
-                ?.let { prefs.setDpadLeftApp(it) }
+            calendarKey(context)?.let { prefs.setDpadLeftApp(it) }
         }
         if (prefs.getDpadRightApp() == null && KyoceraShortcuts.isSupported(context)) {
-            prefs.setDpadRightApp(ComponentName(context.packageName, KyoceraShortcuts.QUICK_SETTINGS_ALIAS).flattenToString())
+            prefs.setDpadRightApp(quickSettingsKey(context))
         }
         if (prefs.getDpadDownApp() == null) {
             firstPackage("jp.kyocera.memo")?.let { prefs.setDpadDownApp(it) }
@@ -43,6 +47,39 @@ object DefaultKeys {
         extra(LauncherPrefs.KEYCODE_EXTRA_3, "com.kyocera.alarm", "com.android.deskclock") // outer Speaker
         prefs.setDefaultKeysSeeded()
     }
+
+    /**
+     * [DeviceProfile.HomeKeys.SONIM], also on phones that already got the
+     * standard defaults: those are replaced, the user's own choices kept.
+     */
+    private fun seedSonimKeys(context: Context, prefs: LauncherPrefs) {
+        val seeded = prefs.isDefaultKeysSeeded()
+        fun replace(current: String?, oldDefault: String?, new: String?, set: (String) -> Unit) {
+            if (new != null && mayReplace(current, oldDefault, seeded)) set(new)
+        }
+        replace(prefs.getDpadUpApp(), calculatorKey(context), CategoryApps.contactsKey(context) ?: mainKey(context, "com.android.contacts")) { prefs.setDpadUpApp(it) }
+        replace(prefs.getDpadDownApp(), null, mainKey(context, "com.borqs.camera") ?: CategoryApps.cameraKey(context)) { prefs.setDpadDownApp(it) }
+        replace(prefs.getDpadLeftApp(), calendarKey(context), quickSettingsKey(context)) { prefs.setDpadLeftApp(it) }
+        replace(prefs.getDpadRightApp(), null, CategoryApps.smsKey(context) ?: mainKey(context, "com.android.mms")) { prefs.setDpadRightApp(it) }
+    }
+
+    /**
+     * Whether a key set to [current] is still as the launcher left it: unset
+     * before any defaults were given, or on the [oldDefault] it was given
+     * (null if it got none). One the user set, or cleared, isn't.
+     */
+    internal fun mayReplace(current: String?, oldDefault: String?, seeded: Boolean): Boolean =
+        if (seeded) current == oldDefault else current == null
+
+    private fun quickSettingsKey(context: Context): String =
+        ComponentName(context.packageName, KyoceraShortcuts.QUICK_SETTINGS_ALIAS).flattenToString()
+
+    private fun calculatorKey(context: Context): String? =
+        mainKey(context, "com.kyocera.calculator2") ?: mainKey(context, "com.android.calculator2")
+            ?: categoryKey(context, Intent.CATEGORY_APP_CALCULATOR)
+
+    private fun calendarKey(context: Context): String? =
+        CategoryApps.calendarPackage(context)?.let { mainKey(context, it) } ?: mainKey(context, "com.android.calendar")
 
     private fun mainKey(context: Context, packageName: String): String? = try {
         context.packageManager.getLaunchIntentForPackage(packageName)?.component?.flattenToString()

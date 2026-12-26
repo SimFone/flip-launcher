@@ -319,6 +319,25 @@
     <string name="quick_bluetooth">Bluetooth</string>
     <string name="quick_hotspot">Mobile Hotspot</string>
     <string name="quick_display">Display &amp; Brightness</string>
+    <string name="quick_wifi_calling">Wi-Fi Calling</string>
+    <string name="quick_flashlight">Flashlight</string>
+    <string name="quick_sound_profiles">Sound Profiles</string>
+    <string name="quick_sound">Sound</string>
+    <string name="quick_dnd">Do Not Disturb</string>
+    <string name="quick_battery">Battery</string>
+    <string name="quick_location">Location</string>
+    <string name="quick_notifications">My Notifications</string>
+    <string name="quick_calls_phone">Calls &amp; Phone</string>
+    <string name="quick_call_log">Phone\'s Call Log</string>
+    <string name="quick_speed_dial">Phone\'s Speed Dial</string>
+    <string name="quick_call_settings">Call Settings</string>
+    <string name="quick_voicemail">Voicemail</string>
+    <string name="quick_flip">Open/Close Flip</string>
+    <string name="quick_programmable_key">Programmable Key</string>
+    <string name="quick_sim_cards">SIM Cards</string>
+    <string name="quick_emergency_info">Emergency Info</string>
+    <string name="quick_world_clock">World Clock</string>
+    <string name="flashlight_failed">Flashlight can\'t turn on right now</string>
     <string name="quick_on">On</string>
     <string name="quick_off">Off</string>
 

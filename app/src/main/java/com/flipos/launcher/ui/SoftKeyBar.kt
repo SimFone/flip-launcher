@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.flipos.launcher.R
+import com.flipos.launcher.util.DeviceProfile
 import com.flipos.launcher.util.themeColor
 
 /**
@@ -42,8 +43,12 @@ class SoftKeyBar @JvmOverloads constructor(
         listOf(left, center, right).forEach { it.useMarquee(always = true) }
     }
 
+    /**
+     * Without soft keys the left action has no key, so its label stays blank
+     * and the screen's Options ([right], the Menu key) must offer it too.
+     */
     fun setLabels(left: String?, center: String?, right: String?) {
-        bind(this.left, left)
+        bind(this.left, left.takeIf { DeviceProfile.current.hasSoftKeys })
         bind(this.center, center)
         bind(this.right, right)
     }

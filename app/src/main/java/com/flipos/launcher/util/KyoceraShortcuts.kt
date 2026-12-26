@@ -37,10 +37,11 @@ object KyoceraShortcuts {
 
     /**
      * Whether this phone gets the three menus: any Kyocera, whatever has been
-     * done to its Home app, or any phone that has that app.
+     * done to its Home app, any phone that has that app, or a model listed to
+     * use the launcher's own ([DeviceProfile.ownMenus]).
      */
     fun isSupported(context: Context): Boolean =
-        Build.MANUFACTURER.trim().equals("KYOCERA", ignoreCase = true) || try {
+        DeviceProfile.current.ownMenus || Build.MANUFACTURER.trim().equals("KYOCERA", ignoreCase = true) || try {
             context.packageManager.getPackageInfo(KYOCERA_HOME_PACKAGE, 0)
             true
         } catch (e: PackageManager.NameNotFoundException) {

@@ -17,6 +17,7 @@ import com.flipos.launcher.data.NotificationStore
 import com.flipos.launcher.service.NotificationCountService
 import com.flipos.launcher.service.NotificationAccessibilityService
 import com.flipos.launcher.ui.NoticeRowAdapter
+import com.flipos.launcher.util.DeviceProfile
 import com.flipos.launcher.util.openSettingsWithPath
 
 /**
@@ -39,7 +40,7 @@ class NoticesActivity : BaseListActivity() {
         // hardware's own notification screen (built for keypad/flip devices,
         // unlike the generic touch-driven system shade) instead of showing an
         // empty/non-functional list.
-        if (NotificationCountService.instance == null && tryOpenKyoceraNotificationScreen()) {
+        if (NotificationCountService.instance == null && tryOpenPhoneNotificationScreen()) {
             finish()
             return
         }
@@ -139,16 +140,14 @@ class NoticesActivity : BaseListActivity() {
         openSettingsWithPath(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS, R.string.path_notification_access)
     }
 
-    /** Returns whether the Kyocera notification screen was actually launched. */
-    private fun tryOpenKyoceraNotificationScreen(): Boolean = try {
-        startActivity(
-            Intent(Intent.ACTION_MAIN).setComponent(
-                ComponentName("com.android.systemui", "com.android.systemui.kc.notification.NotificationActivity"),
-            ),
-        )
-        true
-    } catch (e: Exception) {
-        false
+    /** Returns whether the phone's own keypad notification screen (Kyocera's or Sonim's) was actually launched. */
+    private fun tryOpenPhoneNotificationScreen(): Boolean = PHONE_NOTIFICATION_SCREENS.any { className ->
+        try {
+            startActivity(Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.android.systemui", className)))
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun openNotice(item: NoticeItem) {
@@ -183,10 +182,22 @@ class NoticesActivity : BaseListActivity() {
     override fun onPrimaryKey() = dismissFocused()
 
     override fun onOptionsKey() {
+        val items = mutableListOf<Pair<Int, () -> Unit>>()
+        // Read before the dialog takes the focus.
+        val focused = adapter.itemAt(focusedPosition())
+        if (!DeviceProfile.current.hasSoftKeys && focused != null) {
+            items += R.string.softkey_dismiss to { NotificationCountService.instance?.dismiss(focused.key) }
+        }
+        items += R.string.softkey_dismiss_all to { dismissAll() }
         AlertDialog.Builder(this)
-            .setItems(arrayOf(getString(R.string.softkey_dismiss_all))) { _, which ->
-                if (which == 0) dismissAll()
-            }
+            .setItems(items.map { getString(it.first) }.toTypedArray()) { _, which -> items[which].second() }
             .show()
+    }
+
+    private companion object {
+        val PHONE_NOTIFICATION_SCREENS = listOf(
+            "com.android.systemui.kc.notification.NotificationActivity",
+            "com.android.systemui.NotificationManagerActivity",
+        )
     }
 }

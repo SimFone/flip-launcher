@@ -28,6 +28,9 @@ object SettingsRedirects {
     /** The E4610's sound picker, shared by ringtone, alarm and notification sound. */
     private const val MEDIA_PROVIDER = "com.android.providers.media"
 
+    /** Sonim's own Home app. */
+    private const val SONIM_HOME = "com.sonim.borqs.launcher"
+
     enum class Target { SHORTCUT_KEYS, WALLPAPER, NOTIFICATIONS }
 
     /**
@@ -50,6 +53,10 @@ object SettingsRedirects {
             packageName == AOSP_SETTINGS && className == "$AFP.WallpaperSettings" -> Target.WALLPAPER
             packageName == AOSP_SETTINGS &&
                 (className == "$AFP.NavigationKeysSettings" || className == "$AFP.PttSettings") -> Target.SHORTCUT_KEYS
+            // Sonim XP3800: "Home screen shortcuts" in Settings, and the page behind it
+            packageName == AOSP_SETTINGS && className == "$AOSP_SETTINGS.Settings\$HomeShortcutSettingsActivity" ->
+                Target.SHORTCUT_KEYS
+            packageName == SONIM_HOME && className == "$SONIM_HOME.HomeNavigationKeys" -> Target.SHORTCUT_KEYS
             packageName == MEDIA_PROVIDER && className == "$MEDIA_PROVIDER.RingtonePickerActivity" &&
                 "notification" in lowerTitle -> Target.NOTIFICATIONS
             else -> null

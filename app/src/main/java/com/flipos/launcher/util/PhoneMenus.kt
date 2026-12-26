@@ -42,7 +42,7 @@ object PhoneMenus {
     )
 
     val MEDIA_CENTER = listOf(
-        Slot("jp.kyocera.cameraAFP", "jp.kyocera.camera", "com.android.camera2", "com.android.camera"),
+        Slot("jp.kyocera.cameraAFP", "jp.kyocera.camera", "com.borqs.camera", "com.android.camera2", "com.android.camera"),
         Slot("jp.kyocera.gallery.launcher", "jp.kyocera.gallery", "com.android.gallery3d"),
         Slot(listOf(DATA_FOLDER), "jp.kyocera.gallery.GalleryActivity"),
         Slot("com.kyocera.musicplayer", "com.android.music"),
@@ -51,6 +51,9 @@ object PhoneMenus {
         Slot(listOf(DATA_FOLDER), FILE_MANAGER_ACTIVITY),
         Slot("jp.kyocera.kc_soundrecorder", "com.android.soundrecorder"),
     )
+
+    /** Added to [MEDIA_CENTER] on the Sonim XP3800: Files and Downloads. */
+    val SONIM_MEDIA_EXTRAS = listOf(Slot("com.android.documentsui"), Slot("com.android.providers.downloads.ui"))
 
     /** The entries of [apps] that fill [slots], in menu order. */
     fun <T> pick(slots: List<Slot>, apps: List<T>, packageOf: (T) -> String, activityOf: (T) -> String): List<T> =
@@ -98,6 +101,107 @@ object PhoneMenus {
             components = listOf("com.android.settings/.afp.DisplaySettings"),
             actions = listOf(Settings.ACTION_DISPLAY_SETTINGS),
         ),
+
+        // Rows for phones other than Kyocera's, from the Sonim XP3800.
+        WIFI_CALLING(
+            R.string.quick_wifi_calling, "ic_phone",
+            actions = listOf("android.settings.WIFI_CALLING_SETTINGS"),
+        ),
+        HOTSPOT_QUALCOMM(
+            R.string.quick_hotspot, "ic_hotspot",
+            components = listOf("com.qualcomm.qti.extsettings/.WifiApSettingsActivity", "com.android.settings/.TetherSettings"),
+        ),
+
+        /** Switched right here ([Torch]): no app or screen to open. */
+        FLASHLIGHT(R.string.quick_flashlight, "ic_flashlight"),
+        SOUND_PROFILES(
+            R.string.quick_sound_profiles, "ic_notices",
+            actions = listOf("borqs.intent.action.MULTI_PROFILE"),
+        ),
+        SOUND(
+            R.string.quick_sound, "ic_sound",
+            actions = listOf(Settings.ACTION_SOUND_SETTINGS),
+        ),
+        DO_NOT_DISTURB(
+            R.string.quick_dnd, "ic_security",
+            actions = listOf("android.settings.ZEN_MODE_SETTINGS"),
+        ),
+        BATTERY(
+            R.string.quick_battery, "ic_battery",
+            actions = listOf(Intent.ACTION_POWER_USAGE_SUMMARY),
+        ),
+        LOCATION(
+            R.string.quick_location, "ic_navigation",
+            actions = listOf(Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+        ),
+        NOTIFICATIONS(
+            R.string.quick_notifications, "ic_notices",
+            components = listOf("com.android.systemui/.NotificationManagerActivity"),
+        ),
+
+        /** Opens a second menu, [CALLS_AND_PHONE]. */
+        CALLS_AND_PHONE_MENU(R.string.quick_calls_phone, "ic_phone"),
+        CALL_LOG(
+            R.string.quick_call_log, "ic_call_log",
+            actions = listOf("com.android.phone.action.RECENT_CALLS"),
+        ),
+        SPEED_DIAL(
+            R.string.quick_speed_dial, "ic_dialpad",
+            components = listOf("com.android.dialer/.SpeedDialSettingsActivity"),
+        ),
+        CALL_SETTINGS(
+            R.string.quick_call_settings, "ic_phone",
+            actions = listOf("android.telecom.action.SHOW_CALL_SETTINGS"),
+        ),
+        VOICEMAIL(
+            R.string.quick_voicemail, "ic_voicemail",
+            actions = listOf("android.telephony.action.CONFIGURE_VOICEMAIL"),
+        ),
+        FLIP(
+            R.string.quick_flip, "ic_phone",
+            components = listOf("com.android.dialer/.settings.FlipFlopSettings"),
+        ),
+        PROGRAMMABLE_KEY(
+            R.string.quick_programmable_key, "ic_wrench",
+            components = listOf("com.android.settings/.Settings\$ProgrammableKeyActivity"),
+        ),
+        SIM_CARDS(
+            R.string.quick_sim_cards, "ic_sim",
+            actions = listOf("com.qualcomm.qti.simsettings.SIM_SETTINGS"),
+        ),
+        EMERGENCY_INFO(
+            R.string.quick_emergency_info, "ic_emergency",
+            actions = listOf("android.telephony.action.EMERGENCY_ASSISTANCE"),
+        ),
+        WORLD_CLOCK(
+            R.string.quick_world_clock, "ic_world_clock",
+            components = listOf("com.android.deskclock/.worldclock.CitySelectionActivity"),
+        ),
+    }
+
+    /** Quick Settings as Kyocera has it. */
+    val KYOCERA_ROWS = listOf(
+        Setting.WIFI, Setting.AIRPLANE, Setting.MOBILE_DATA, Setting.BLUETOOTH, Setting.HOTSPOT, Setting.DISPLAY,
+    )
+
+    /** Quick Settings as on Sonim's own Home, then the screens reached from its options menu and Settings. */
+    val SONIM_ROWS = listOf(
+        Setting.WIFI, Setting.WIFI_CALLING, Setting.MOBILE_DATA, Setting.BLUETOOTH, Setting.FLASHLIGHT,
+        Setting.AIRPLANE, Setting.SOUND_PROFILES, Setting.HOTSPOT_QUALCOMM, Setting.SOUND, Setting.DO_NOT_DISTURB,
+        Setting.DISPLAY, Setting.BATTERY, Setting.LOCATION, Setting.NOTIFICATIONS, Setting.CALLS_AND_PHONE_MENU,
+    )
+
+    /** What [Setting.CALLS_AND_PHONE_MENU] opens. */
+    val CALLS_AND_PHONE = listOf(
+        Setting.CALL_LOG, Setting.SPEED_DIAL, Setting.CALL_SETTINGS, Setting.VOICEMAIL, Setting.FLIP,
+        Setting.PROGRAMMABLE_KEY, Setting.SIM_CARDS, Setting.EMERGENCY_INFO,
+    )
+
+    /** Whether this phone can do [setting] at all; if not, its row is left out. */
+    fun isAvailable(context: Context, setting: Setting): Boolean = when (setting) {
+        Setting.FLASHLIGHT -> Torch.isAvailable(context)
+        Setting.CALLS_AND_PHONE_MENU -> CALLS_AND_PHONE.any { isAvailable(context, it) }
+        else -> intentFor(context, setting) != null
     }
 
     /** The screen [setting] opens on this phone, or null. Always one exact screen, so Android never asks which. */
@@ -118,7 +222,7 @@ object PhoneMenus {
 
     /** Whether [setting] is switched on, or null if it has no switch we can read. */
     fun isOn(context: Context, setting: Setting): Boolean? = try {
-        setting.stateKey?.let { Settings.Global.getInt(context.contentResolver, it) != 0 }
+        if (setting == Setting.FLASHLIGHT) Torch.isOn else setting.stateKey?.let { Settings.Global.getInt(context.contentResolver, it) != 0 }
     } catch (e: Exception) {
         null
     }

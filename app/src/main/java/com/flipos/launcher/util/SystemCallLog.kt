@@ -28,6 +28,8 @@ object SystemCallLog {
         ComponentName("com.android.dialer", "com.android.dialer.app.calllog.CallLogActivityKc"),
     )
 
+    private const val ACTION_RECENT_CALLS = "com.android.phone.action.RECENT_CALLS"
+
     /** An intent for the first call log screen this phone has, in the order above. */
     fun intent(context: Context): Intent {
         val pm = context.packageManager
@@ -43,6 +45,9 @@ object SystemCallLog {
             val intent = Intent(Intent.ACTION_MAIN).setComponent(component)
             if (resolves(pm, intent)) return intent
         }
+        // Sonim's own, captured from its Home's Call key.
+        val recentCalls = Intent(ACTION_RECENT_CALLS)
+        if (resolves(pm, recentCalls)) return recentCalls
         return Intent(context, CallLogActivity::class.java)
     }
 

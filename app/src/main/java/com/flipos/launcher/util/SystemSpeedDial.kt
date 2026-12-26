@@ -128,4 +128,5 @@ fun Context.openSystemSpeedDial() {
 private val SYSTEM_SPEED_DIAL_ACTIVITIES = listOf(
     "com.android.dialer.speeddial.SpeedDialActivity",
     "com.android.dialer.app.speeddial.SpeedDialActivity",
+    "com.android.dialer.SpeedDialSettingsActivity", // Sonim XP3800
 )

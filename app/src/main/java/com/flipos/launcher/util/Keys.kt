@@ -17,23 +17,12 @@ fun isAssistantKey(keyCode: Int): Boolean =
     keyCode == KeyEvent.KEYCODE_F4 || keyCode == KEYCODE_ASSISTANT_RAW
 
 /**
- * The phone's outer buttons, identified by raw scan code since they have no
- * reliable KeyEvent.KEYCODE_* of their own, mapped to the launcher's
- * synthetic keycodes: SOS (763), outer END (764 on the E4810, 172 on the
- * E4610), outer Speaker (765/213) and PTT (766/231).
+ * The synthetic keycode (LauncherPrefs.KEYCODE_EXTRA_*) for an outer button,
+ * or null. They're identified by raw [scanCode], having no reliable
+ * KeyEvent.KEYCODE_* of their own; the codes differ by model
+ * ([DeviceProfile.outerKeys]).
  */
-private val OUTER_KEY_SCAN_CODES = mapOf(
-    763 to LauncherPrefs.KEYCODE_EXTRA_1,
-    764 to LauncherPrefs.KEYCODE_EXTRA_2,
-    765 to LauncherPrefs.KEYCODE_EXTRA_3,
-    766 to LauncherPrefs.KEYCODE_EXTRA_4,
-    172 to LauncherPrefs.KEYCODE_EXTRA_2,
-    213 to LauncherPrefs.KEYCODE_EXTRA_3,
-    231 to LauncherPrefs.KEYCODE_EXTRA_4,
-)
-
-/** The synthetic keycode (LauncherPrefs.KEYCODE_EXTRA_*) for an outer button's [scanCode], or null. */
-fun outerKeyFor(scanCode: Int): Int? = OUTER_KEY_SCAN_CODES[scanCode]
+fun outerKeyFor(scanCode: Int): Int? = DeviceProfile.current.outerKeys[scanCode]
 
 /** `*` arrives as either keycode depending on the device; treat them as the same key. */
 fun isStarKey(keyCode: Int): Boolean =
@@ -110,6 +99,7 @@ private val KNOWN_KEYS: Set<Int> = buildSet {
             KeyEvent.KEYCODE_ENTER,
             KeyEvent.KEYCODE_BACK,
             KeyEvent.KEYCODE_DEL,
+            KeyEvent.KEYCODE_CLEAR,
             KeyEvent.KEYCODE_CALL,
             KeyEvent.KEYCODE_ENDCALL,
             KeyEvent.KEYCODE_SOFT_LEFT,

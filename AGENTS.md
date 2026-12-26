@@ -160,6 +160,19 @@ person's laptop.
   when opened without the MAIN action, so `launchIntentFor` sends it) and
   `jp.kyocera.filemanager.launcher` on the E4810/E4811. The default hide list
   had hidden the E4610's; `AppRepository.unhideFileManager` shows it once.
+  **The Sonim XP3800** (Android 8.1; codes captured with getevent, screens
+  resolved on the phone but not all opened) shows why keys are per model: its
+  `#` is scan 213 and Call 231, Kyocera's outer Speaker and PTT, so
+  `outerKeys` is in the profile (Speaker 186, PTT 528 there). One Call press
+  arrives as several, 10-15 ms apart: `callBounceMs` waits for it to settle,
+  or the rest would reach the dialer and dial. It has no soft keys
+  (`hasSoftKeys = false`): Home hides those labels and starts with Contacts,
+  Camera, Quick Settings and Messages on Up, Down, Left and Right, and a list
+  screen with a left soft-key action must offer it in `onOptionsKey` too.
+  Its Quick Settings, Tools and Media Center are always the launcher's own
+  (`ownMenus`), with more rows (`PhoneMenus.SONIM_ROWS`); wireless switches
+  need system permissions, so rows open the phone's screens, except
+  Flashlight (`util/Torch.kt`).
   **Settings redirects** (`util/SettingsRedirects.kt`, driven by the
   accessibility service's window events, on every model): the phone's
   shortcut-key screen (`jp.kyocera.customizekey/.settings.ProgrammableKeysSettingsActivity`)

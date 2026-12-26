@@ -13,6 +13,7 @@ import com.flipos.launcher.data.WallpaperLibrary
 import com.flipos.launcher.ui.HomePreview
 import com.flipos.launcher.ui.WallpaperGridAdapter
 import com.flipos.launcher.util.DailyWallpaper
+import com.flipos.launcher.util.DeviceProfile
 
 /**
  * The daily wallpaper rotation: every built-in and gallery wallpaper
@@ -56,7 +57,12 @@ class WallpaperPickerActivity : BaseListActivity() {
         adapter.overlay = HomePreview.renderOverlay(this)
         adapter.submit(WallpaperLibrary.all(this))
 
-        softKeys.setLabels(getString(R.string.softkey_set_now), getString(R.string.softkey_on_off), getString(R.string.softkey_add_from_gallery))
+        softKeys.setLabels(
+            getString(R.string.softkey_set_now),
+            getString(R.string.softkey_on_off),
+            // Without soft keys, Set now is in Options too.
+            getString(if (DeviceProfile.current.hasSoftKeys) R.string.softkey_add_from_gallery else R.string.softkey_options),
+        )
         focusFirst()
         Toast.makeText(this, R.string.wallpaper_daily_hint, Toast.LENGTH_LONG).show()
     }
@@ -80,7 +86,10 @@ class WallpaperPickerActivity : BaseListActivity() {
 
     /** Left soft key: set the highlighted wallpaper now; the rotation carries on from it tomorrow. */
     override fun onPrimaryKey() {
-        val id = focusedPosition().takeIf { it >= 0 }?.let { adapter.idAt(it) } ?: return
+        focusedPosition().takeIf { it >= 0 }?.let { adapter.idAt(it) }?.let { setNow(it) }
+    }
+
+    private fun setNow(id: String) {
         DailyWallpaper.setNow(this, id) { ok ->
             if (!isDestroyed) {
                 Toast.makeText(this, if (ok) R.string.wallpaper_set_toast else R.string.wallpaper_set_failed, Toast.LENGTH_SHORT).show()
@@ -111,26 +120,23 @@ class WallpaperPickerActivity : BaseListActivity() {
 
     /**
      * Right soft key: add a picture from the gallery. On a gallery picture
-     * it asks first, since that's also where Remove lives.
+     * it asks first, since that's also where Remove lives; so it does on
+     * every picture where there's no left soft key for Set now.
      */
     override fun onOptionsKey() {
         val focusedId = focusedPosition().takeIf { it >= 0 }?.let { adapter.idAt(it) }
         val removable = focusedId != null && WallpaperLibrary.isUser(focusedId)
-        if (!removable) {
+        val settable = focusedId?.takeIf { !DeviceProfile.current.hasSoftKeys }
+        if (!removable && settable == null) {
             openGallery()
             return
         }
-        val items = listOfNotNull(
-            getString(R.string.wallpaper_from_gallery),
-            if (removable) getString(R.string.wallpaper_remove) else null,
-        )
+        val items = mutableListOf<Pair<Int, () -> Unit>>()
+        settable?.let { id -> items += R.string.softkey_set_now to { setNow(id) } }
+        items += R.string.wallpaper_from_gallery to { openGallery() }
+        if (removable) focusedId?.let { id -> items += R.string.wallpaper_remove to { confirmRemove(id) } }
         AlertDialog.Builder(this)
-            .setItems(items.toTypedArray()) { _, which ->
-                when (which) {
-                    0 -> openGallery()
-                    1 -> focusedId?.let { confirmRemove(it) }
-                }
-            }
+            .setItems(items.map { getString(it.first) }.toTypedArray()) { _, which -> items[which].second() }
             .show()
     }
 
