@@ -37,7 +37,7 @@ private fun Context.isPhoneSettingsKey(key: String): Boolean {
 /**
  * "Open which Settings?" - the phone's Settings app (Wi-Fi, sound, display)
  * or this launcher's own settings. "Don't ask again" remembers Phone
- * Settings; Advanced turns the question back on.
+ * Settings; Phone & Permissions turns the question back on.
  */
 private fun Activity.showSettingsChooser(phoneSettingsKey: String) {
     AlertDialog.Builder(this)

@@ -57,7 +57,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Set Flip Launcher as the default Home app (Options -> Set as Default Launcher),
-and grant Notification Access from Launcher Settings for the Notices screen and
+and grant Notification Access from Home Screen Settings -> Phone & Permissions for the Notices screen and
 Home notification badges.
 
 ## Publishing a release
@@ -65,7 +65,7 @@ Home notification badges.
 Installed copies update themselves from this repo's GitHub Releases
 (`data/UpdateChecker.kt`). Home checks
 `https://api.github.com/repos/SimFone/flip-launcher/releases/latest` about
-once a week and asks the user whether to install a newer version. Settings -> Advanced ->
+once a week and asks the user whether to install a newer version. Home Screen Settings ->
 Check for Updates does the same check on demand. The `Release` workflow
 (`.github/workflows/release.yml`) builds, signs and publishes when a version tag
 is pushed.

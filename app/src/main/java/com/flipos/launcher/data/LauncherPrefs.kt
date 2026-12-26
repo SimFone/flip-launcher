@@ -168,7 +168,7 @@ class LauncherPrefs(context: Context) {
     /**
      * Whether opening the phone's Settings from the launcher first asks
      * Phone Settings vs Home Screen Settings (util/Launch.kt). On until the
-     * user picks "Don't ask again"; turned back on from Advanced.
+     * user picks "Don't ask again"; turned back on from Phone & Permissions.
      */
     fun isSettingsChooserEnabled(): Boolean = prefs.getBoolean(KEY_SETTINGS_CHOOSER, true)
 
@@ -364,7 +364,7 @@ class LauncherPrefs(context: Context) {
     /** How many apps have a custom icon. */
     fun iconOverrideCount(): Int = prefs.all.keys.count { it.startsWith(KEY_ICON_OVERRIDE_PREFIX) }
 
-    /** Puts every app back on its own icon (Appearance → App Icons → Restore). */
+    /** Puts every app back on its own icon (App List → App Icons → Restore). */
     fun clearAllIconOverrides() {
         val keys = prefs.all.keys.filter { it.startsWith(KEY_ICON_OVERRIDE_PREFIX) }
         if (keys.isEmpty()) return

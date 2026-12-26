@@ -163,13 +163,13 @@ person's laptop.
   **Settings redirects** (`util/SettingsRedirects.kt`, driven by the
   accessibility service's window events, on every model): the phone's
   shortcut-key screen (`jp.kyocera.customizekey/.settings.ProgrammableKeysSettingsActivity`)
-  opens Home Screen & Keys on top; Kyocera Settings' `core.SubSettings` titled
+  opens Keys & Buttons on top; Kyocera Settings' `core.SubSettings` titled
   "Wallpaper" opens the Wallpaper picker; its notification-sound picker
   (`sound.PresetRingtonePickerActivity`, shown as an `android.app.Dialog`
   window titled "...Notification...") asks first. On the E4610 (Android 7) the
   same redirects come from `com.android.settings/.afp.WallpaperSettings`
-  (Wallpaper), `.afp.NavigationKeysSettings` and `.afp.PttSettings` (Home
-  Screen & Keys), and `com.android.providers.media/.RingtonePickerActivity`
+  (Wallpaper), `.afp.NavigationKeysSettings` and `.afp.PttSettings` (Keys &
+  Buttons), and `com.android.providers.media/.RingtonePickerActivity`
   titled "...Notification..." (shared with ringtone/alarm, so the title
   decides). Unmatched settings screens log `settings screen …: no redirect`.
   The notification one asks first
@@ -216,7 +216,7 @@ person's laptop.
   on newer models) saves, so `util/SystemSpeedDial.kt` reports it
   `Unsupported` and Home falls back to the launcher's own slots
   (`SpeedDialSettingsActivity`). On Android 9+ the phone's data is read
-  (an empty table means nothing set yet), and Settings → Home Screen & Keys
+  (an empty table means nothing set yet), and Settings → Keys & Buttons
   → Speed Dial opens the phone's own Speed Dial screen
   (`isSystemSpeedDialReadable`). The outer buttons' system assignment
   (`com.android.settings/.afp.PttSettings`, action
@@ -302,16 +302,20 @@ Key pieces:
   accent-color theme-overlay-on-`onCreate` + recreate-on-resume-if-changed
   pattern — new list screens should extend it rather than reinventing this.
 - **Settings structure** (TurboText-style): `SettingsActivity` is a flat
-  list of categories (Appearance, Home Screen & Keys, Notifications,
-  Advanced), each its own screen (grid/list and Hide / Show Apps are in the
-  app list's Options menu, not a category); long categories open to a
+  list of categories, each its own screen: App List (`AppListSettingsActivity`:
+  layout, background, icon size, app icons, hide/show apps), Wallpaper & Colors
+  (`AppearanceSettingsActivity`), Keys & Buttons, Notifications, Phone &
+  Permissions (`PhoneSettingsActivity`), then a Check for Updates row. Every
+  setting has its place there. The app list's Options menu holds only what
+  applies to the highlighted app (Move, Change Icon, Hide This App) plus links
+  to App List settings and the hub. Long categories open to a
   short menu whose rows reopen the same activity with an `EXTRA_GROUP`
   (`HomeKeysSettingsActivity`: navigation / other; `NotificationSettingsActivity`:
   banner / read_aloud). No section headers. System hand-offs (default
   launcher, accessibility, notification and call-log access, phone settings)
-  live in `AdvancedSettingsActivity`. The hub isn't in the app list; the
+  live in `PhoneSettingsActivity`. The hub isn't in the app list; the
   phone's Settings entry asks Phone vs Home Screen Settings
-  (`util/Launch.kt`, off via "Don't ask again", back on in Advanced). Home
+  (`util/Launch.kt`, off via "Don't ask again", back on in Phone & Permissions). Home
   shows a default-launcher prompt, then an Accessibility prompt, at startup
   (`MainActivity.maybeShowStartupPrompts`; checks in `util/AccessChecks.kt`).
 - `ListRowAdapter` + `Row` is the generic one-line-or-icon-row adapter reused
@@ -334,7 +338,7 @@ Key pieces:
   it and fades out ~48dp below, so there's no hard edge. The drawer's focused icon
   gets a ring in its own color (`SquircleDrawable` ring mode), never a fill
   behind it, which washed out icons drawn in that color.
-- **App List Background** (Appearance, `LauncherPrefs.DrawerBackground`, light
+- **App list background** (App List → Background, `LauncherPrefs.DrawerBackground`, light
   gray by default; it replaced the White Mode switch) affects only the App
   Drawer: a plain color, or the dimmed wallpaper. Light ones `setTheme` to
   `Theme.FlipLauncher.Drawer.White`. It's separate from
@@ -381,7 +385,7 @@ Icon.
   Wallpapers are 240x320 (3:4) JPGs; the picker shows each one at that shape
   with Home drawn over it (`ui/HomePreview.kt`).
 - **Daily wallpaper rotation** (no on/off switch): the picker
-  (Appearance → Set Wallpaper, "Daily Wallpapers") lists every wallpaper in
+  (Wallpaper & Colors → Set Wallpaper, "Daily Wallpapers") lists every wallpaper in
   `data/WallpaperLibrary.kt` - the built-ins with the ones added from the
   gallery (`user/<file>`, saved cropped under filesDir/wallpapers) spread
   evenly among them. OK puts

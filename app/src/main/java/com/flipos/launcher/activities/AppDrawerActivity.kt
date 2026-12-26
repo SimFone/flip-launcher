@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -40,7 +41,7 @@ import kotlin.math.min
 
 /**
  * The "Menu": every non-hidden app, shown as either a 3x3 icon grid or a
- * single-column list (toggled in Settings).
+ * single-column list (Settings → App List).
  *
  * The grid pages nine apps at a time: D-pad navigates within a page, row by
  * row, and pressing down off the bottom row (or up off the top row) flips to
@@ -52,7 +53,7 @@ import kotlin.math.min
  * grid page does and only made scrolling feel choppy.
  *
  * Center/OK opens the focused app. The Options soft key (or long-press) lets
- * the user hide it, change its icon, or uninstall it.
+ * the user move it, change its icon or hide it, or open the App List settings.
  */
 class AppDrawerActivity : AppCompatActivity() {
 
@@ -224,7 +225,7 @@ class AppDrawerActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    /** Swap layout manager/adapter to match the current Launcher Settings choice. */
+    /** Swap layout manager/adapter to match the current App List settings choice. */
     private fun applyViewMode() {
         val wantList = prefs.isDrawerListViewEnabled()
         if (wantList == listMode && grid.adapter != null) return
@@ -512,10 +513,10 @@ class AppDrawerActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val items = listOf(
             ContextItem(getString(R.string.ctx_move)) { enterMoveMode(app) },
-            ContextItem(getString(R.string.opt_hide_apps)) { startActivity(Intent(this, HideAppsActivity::class.java)) },
             ContextItem(getString(R.string.ctx_change_icon)) { changeIcon(app) },
+            ContextItem(getString(R.string.ctx_hide_app)) { hideApp(app) },
+            ContextItem(getString(R.string.ctx_app_list_settings)) { startActivity(Intent(this, AppListSettingsActivity::class.java)) },
             ContextItem(getString(R.string.ctx_home_settings)) { startActivity(Intent(this, SettingsActivity::class.java)) },
-            ContextItem(getString(if (listMode) R.string.ctx_grid_view else R.string.ctx_list_view)) { toggleViewMode() },
         )
 
         val titleView = layoutInflater.inflate(R.layout.dialog_app_context_title, null).apply {
@@ -528,11 +529,13 @@ class AppDrawerActivity : AppCompatActivity() {
             .show()
     }
 
-    /** Flips the drawer between grid and list in place (the same setting as App List → view). */
-    private fun toggleViewMode() {
-        prefs.setDrawerListViewEnabled(!listMode)
-        applyViewMode()
-        updatePageSize()
+    /** Hides [app], leaving the highlight on the app that takes its place. */
+    private fun hideApp(app: AppInfo) {
+        val index = allApps.indexOfFirst { it.key == app.key }
+        focusKeyOnNextBind = (allApps.getOrNull(index + 1) ?: allApps.getOrNull(index - 1))?.key
+        resetFocusOnNextBind = true
+        prefs.setHidden(app.key, true)
+        Toast.makeText(this, getString(R.string.app_hidden_toast, app.label), Toast.LENGTH_LONG).show()
         refresh()
     }
 

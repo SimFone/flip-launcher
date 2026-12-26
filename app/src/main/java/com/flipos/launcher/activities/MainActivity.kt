@@ -296,7 +296,7 @@ class MainActivity : AppCompatActivity() {
             if (removed > 0) Log.d(NotificationAccessibilityService.TAG, "Home resumed: dismissed $removed")
         }
         applyWallpaperScrim()
-        // Appearance → Change wallpaper daily: today's one, if not set yet.
+        // Wallpaper rotation: today's one, if not set yet.
         DailyWallpaper.maybeSwitch(this) { if (!isDestroyed) applyWallpaperScrim() }
         // Exported on purpose: these are platform broadcasts, and below Android
         // 13 RECEIVER_NOT_EXPORTED blocks any sender that isn't the core system -
@@ -1151,7 +1151,7 @@ class MainActivity : AppCompatActivity() {
     /**
      * Checks GitHub for a newer release about once a week (Home resumes
      * constantly, so no background scheduler is needed) and, if there is one,
-     * asks the user whether to install it. Settings > Advanced has a manual check too.
+     * asks the user whether to install it. The settings hub has a manual check too.
      */
     private fun maybeCheckForUpdate() {
         val now = System.currentTimeMillis()

@@ -15,7 +15,7 @@ import com.flipos.launcher.util.ReadAloudSpeaker
 /**
  * Notification settings. Opens to a short menu - Home Banner, Read Aloud
  * (each its own screen, via [EXTRA_GROUP]) and the Icon Dots toggle; the
- * access grants live in [AdvancedSettingsActivity].
+ * access grants live in [PhoneSettingsActivity].
  */
 class NotificationSettingsActivity : BaseListActivity() {
 

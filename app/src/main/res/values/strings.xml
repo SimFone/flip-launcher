@@ -115,11 +115,13 @@
 
     <!-- Settings hub (unified Options + Launcher Settings) -->
     <string name="title_settings">Home Screen Settings</string>
-    <string name="cat_appearance">Appearance</string>
-    <string name="cat_appearance_sub">Wallpaper, colors, icons</string>
+    <string name="cat_app_list">App List</string>
+    <string name="cat_app_list_sub">Grid or list, background, icons, hidden apps</string>
+    <string name="cat_appearance">Wallpaper &amp; Colors</string>
+    <string name="cat_appearance_sub">Wallpaper, accent color, theme</string>
     <string name="cat_notifications">Notifications</string>
     <string name="cat_notifications_sub">Home banner, read aloud, icon dots</string>
-    <string name="cat_home_keys">Home Screen &amp; Keys</string>
+    <string name="cat_home_keys">Keys &amp; Buttons</string>
     <string name="cat_home_keys_sub">Soft keys, buttons, speed dial</string>
 
     <!-- Settings section headers -->
@@ -140,7 +142,7 @@
     <!-- Launcher Settings -->
     <string name="title_launcher_settings">Launcher Settings</string>
     <string name="opt_launcher_settings">Launcher Settings</string>
-    <string name="settings_icon_size">App Icon Size</string>
+    <string name="settings_icon_size">Icon Size</string>
     <string name="settings_icon_small">Small</string>
     <string name="settings_icon_medium">Medium</string>
     <string name="settings_icon_large">Large</string>
@@ -183,7 +185,10 @@
     <string name="settings_theme_set">Theme set to %1$s</string>
     <string name="theme_mode_dark">Dark (default)</string>
     <string name="theme_mode_light">Light</string>
-    <string name="settings_drawer_background">App List Background</string>
+    <string name="settings_layout">Layout</string>
+    <string name="layout_grid">Grid</string>
+    <string name="layout_list">List</string>
+    <string name="settings_drawer_background">Background</string>
     <string name="drawer_bg_light_gray">Light Gray (default)</string>
     <string name="drawer_bg_white">White</string>
     <string name="drawer_bg_cream">Cream</string>
@@ -266,8 +271,8 @@
     <string name="settings_notif_accessibility_access">Accessibility Fallback Access</string>
     <string name="settings_notif_accessibility_access_sub">Backup way to show notifications on Home when standard Notification Access doesn\'t work on this device</string>
     <string name="accessibility_service_description">Lets Flip Launcher show incoming notifications on the Home screen on devices where standard Notification Access is restricted.</string>
-    <string name="settings_notif_access_granted">Granted</string>
-    <string name="settings_notif_access_denied">Not granted — tap to enable</string>
+    <string name="settings_notif_access_granted">On</string>
+    <string name="settings_notif_access_denied">Off</string>
     <string name="settings_notif_calls">Show Missed Calls</string>
     <string name="settings_notif_messages">Show Messages</string>
     <string name="settings_notif_events">Show Events and Reminders</string>
@@ -318,8 +323,8 @@
     <string name="quick_off">Off</string>
 
     <!-- Settings structure (hub → category → group) -->
-    <string name="cat_advanced">Advanced</string>
-    <string name="cat_advanced_sub">Default launcher, access, phone settings</string>
+    <string name="cat_phone">Phone &amp; Permissions</string>
+    <string name="cat_phone_sub">Default launcher, access, phone settings</string>
     <string name="keys_group_navigation">Navigation &amp; Soft Keys</string>
     <string name="keys_group_navigation_sub">Soft keys, navigation keys, Back and Menu</string>
     <string name="keys_group_other">Other Buttons</string>
@@ -327,9 +332,9 @@
     <string name="notif_group_banner">Home Banner</string>
     <string name="notif_group_banner_sub">Which notifications show on Home</string>
 
-    <!-- Advanced -->
+    <!-- Phone & Permissions -->
     <string name="settings_default_launcher_yes">Yes</string>
-    <string name="settings_default_launcher_no">No — select to set</string>
+    <string name="settings_default_launcher_no">No</string>
     <string name="settings_accessibility_access">Accessibility</string>
     <string name="settings_accessibility_access_sub">Shows new notifications on Home and as icon dots on this phone, and reads messages aloud</string>
     <string name="settings_settings_chooser">Ask which Settings to open</string>
@@ -353,8 +358,9 @@
 
     <!-- App list Options menu -->
     <string name="ctx_home_settings">Home Screen Settings</string>
-    <string name="ctx_list_view">Switch to List View</string>
-    <string name="ctx_grid_view">Switch to Grid View</string>
+    <string name="ctx_hide_app">Hide This App</string>
+    <string name="ctx_app_list_settings">App List Settings</string>
+    <string name="app_hidden_toast">%1$s hidden. To show it again: App List Settings, Hide / Show Apps</string>
     <string name="icon_picker_original">Original icon</string>
 
     <!-- In-app updates (data/UpdateChecker.kt, util/UpdatePrompt.kt) -->
