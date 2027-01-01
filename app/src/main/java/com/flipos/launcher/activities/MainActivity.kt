@@ -217,7 +217,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Separate from [loader] so its other loads can't supersede an update check/download. */
     private val updateLoader = BackgroundLoader()
-    private val updateCheck = WeeklyUpdateCheck(this, updateLoader, isBusy = { startupPrompt?.isShowing == true })
+    private val updateCheck = WeeklyUpdateCheck(this, updateLoader, isBusy = { isStartupPromptShowing() })
 
     private val timeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) = updateClock()
@@ -1102,6 +1102,8 @@ class MainActivity : AppCompatActivity() {
     /** The startup prompt currently on screen, so a resume never stacks a second one. */
     private var startupPrompt: AlertDialog? = null
 
+    private fun isStartupPromptShowing(): Boolean = startupPrompt?.isShowing == true
+
     /**
      * At most once per launcher start each, one at a time: ask to make this
      * the default Home app if it isn't, then to turn on Accessibility if
@@ -1111,7 +1113,7 @@ class MainActivity : AppCompatActivity() {
      * permission prompts, so a missed call on the banner can say who called.
      */
     private fun maybeShowStartupPrompts() {
-        if (isFinishing || startupPrompt?.isShowing == true) return
+        if (isFinishing || isStartupPromptShowing()) return
         if (!defaultPromptShown && !isDefaultLauncher()) {
             defaultPromptShown = true
             showStartupPrompt(
