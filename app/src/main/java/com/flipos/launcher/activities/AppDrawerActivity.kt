@@ -2,9 +2,11 @@ package com.flipos.launcher.activities
 
 import com.flipos.launcher.R
 
+import android.Manifest
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -29,11 +31,15 @@ import com.flipos.launcher.ui.Row
 import com.flipos.launcher.ui.SoftKeyBar
 import com.flipos.launcher.ui.useMarquee
 import com.flipos.launcher.util.BackgroundLoader
+import com.flipos.launcher.util.OpenAppsNotification
+import com.flipos.launcher.util.PermissionGate
 import com.flipos.launcher.util.ReadAloudSpeaker
 import com.flipos.launcher.util.SoftKeyRouter
 import com.flipos.launcher.util.WallpaperContrast
+import com.flipos.launcher.util.WeeklyUpdateCheck
 import com.flipos.launcher.util.applyFakeBold
 import com.flipos.launcher.util.hideNavigationBar
+import com.flipos.launcher.util.isDefaultLauncher
 import com.flipos.launcher.util.launchAppByKey
 import com.flipos.launcher.util.toastIfUnknownKey
 import kotlin.math.ceil
@@ -85,6 +91,11 @@ class AppDrawerActivity : AppCompatActivity() {
 
     /** Measures the wallpaper for [applyWallpaperScrim]; separate from [loader] so neither cancels the other. */
     private val scrimLoader = BackgroundLoader()
+
+    private val updateLoader = BackgroundLoader()
+    private val updateCheck = WeeklyUpdateCheck(this, updateLoader)
+
+    private val notificationPermission = PermissionGate(this, Manifest.permission.POST_NOTIFICATIONS)
 
     /**
      * Left soft key has no action here (Back leaves the drawer); Right/MENU
@@ -183,6 +194,21 @@ class AppDrawerActivity : AppCompatActivity() {
         if (background == LauncherPrefs.DrawerBackground.WALLPAPER) applyWallpaperScrim()
         NotificationCounts.addListener(dotListener)
         NotificationStore.addListener(dotListener)
+        if (!isDefaultLauncher()) onResumeWithoutHome()
+    }
+
+    /** Another app is Home, so Home's own startup chores fall to this screen. */
+    private fun onResumeWithoutHome() {
+        OpenAppsNotification.syncInBackground(this)
+        // Android 13+ shows no notification until the user allows it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationPromptShown &&
+            prefs.isOpenAppsNotificationEnabled() && !notificationPermission.isGranted()
+        ) {
+            notificationPromptShown = true
+            notificationPermission.run { OpenAppsNotification.syncInBackground(this) }
+            return
+        }
+        updateCheck.maybeRun(prefs)
     }
 
     override fun onPause() {
@@ -222,6 +248,7 @@ class AppDrawerActivity : AppCompatActivity() {
     override fun onDestroy() {
         loader.cancel()
         scrimLoader.cancel()
+        updateLoader.cancel()
         super.onDestroy()
     }
 
@@ -777,6 +804,9 @@ class AppDrawerActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** Asked at most once per process, so it doesn't nag on every resume. */
+        private var notificationPromptShown = false
+
         private const val GRID_COLUMNS = 3
         private const val PAGE_SIZE = 9
     }

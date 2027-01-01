@@ -344,6 +344,12 @@
     <!-- Settings structure (hub → category → group) -->
     <string name="cat_phone">Phone &amp; Permissions</string>
     <string name="cat_phone_sub">Default launcher, access, phone settings</string>
+    <string name="cat_advanced">Advanced</string>
+    <string name="cat_advanced_sub">Open-apps notification</string>
+    <string name="settings_open_apps">Open-apps notification</string>
+    <string name="settings_open_apps_sub">Opens your apps from the notification list. Hidden while Flip Launcher is the Home app.</string>
+    <string name="open_apps_title">Open apps</string>
+    <string name="open_apps_text">Press OK to see all your apps</string>
     <string name="keys_group_navigation">Navigation &amp; Soft Keys</string>
     <string name="keys_group_navigation_sub">Soft keys, navigation keys, Back and Menu</string>
     <string name="keys_group_other">Other Buttons</string>

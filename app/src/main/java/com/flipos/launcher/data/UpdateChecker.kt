@@ -33,7 +33,7 @@ object UpdateChecker {
     private const val RELEASES_URL =
         "https://api.github.com/repos/SimFone/flip-launcher/releases"
 
-    /** How often Home checks on its own (see MainActivity.maybeCheckForUpdate). */
+    /** How often the launcher checks on its own (see util/WeeklyUpdateCheck.kt). */
     const val CHECK_INTERVAL_MS = 7L * 24 * 60 * 60 * 1000
 
     /** After a failed automatic check (offline, rate-limited...), retry about a day later. */

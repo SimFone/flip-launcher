@@ -37,6 +37,7 @@ class SettingsActivity : BaseListActivity() {
                 category(R.string.cat_home_keys, R.string.cat_home_keys_sub, HomeKeysSettingsActivity::class.java),
                 category(R.string.cat_notifications, R.string.cat_notifications_sub, NotificationSettingsActivity::class.java),
                 category(R.string.cat_phone, R.string.cat_phone_sub, PhoneSettingsActivity::class.java),
+                category(R.string.cat_advanced, R.string.cat_advanced_sub, AdvancedSettingsActivity::class.java),
                 Row(
                     id = ID_UPDATES,
                     title = getString(R.string.opt_check_updates),
@@ -60,7 +61,7 @@ class SettingsActivity : BaseListActivity() {
         adapter.rowAt(position)?.id?.let { actions[it]?.invoke() }
     }
 
-    /** Manual counterpart to Home's weekly automatic check (MainActivity.maybeCheckForUpdate). */
+    /** Manual counterpart to Home's weekly automatic check ([com.flipos.launcher.util.WeeklyUpdateCheck]). */
     private fun checkForUpdate() {
         Toast.makeText(this, R.string.update_checking, Toast.LENGTH_SHORT).show()
         updateLoader.load(

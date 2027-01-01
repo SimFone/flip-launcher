@@ -115,6 +115,23 @@ notice, **Center** opens it, and **Options → Dismiss All** clears them all.
 Needs Notification Access, so it works on the E4610; on the E4810 / E4811 it
 opens the phone's own notification screen instead.
 
+### Without being the Home app
+
+Keep the phone's own Home and still use the app list: open **Flip Launcher**
+from its icon, or press the **Open apps** notification. Some phones (the E4610
+and some Sonims) have no other way to open added apps. The notification is
+silent, comes back after a restart, and goes away while Flip Launcher is the
+Home app. To hide it: **Home Screen Settings → Advanced → Open-apps
+notification**.
+
+After installing, open Flip Launcher once so the notification can appear. On a
+phone that doesn't show its icon, do that from a computer (for the Cadence
+version, use `com.android.cts.flipos.launcher/com.flipos.launcher.activities.OpenApps`):
+
+```bash
+adb shell am start -n com.flipos.launcher/.activities.OpenApps
+```
+
 ### Read Aloud
 
 New messages and missed calls shown on Home can be read aloud ("Message from
@@ -240,6 +257,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for a from-scratch setup.
 - **Contacts** (`READ_CONTACTS`) - the caller's name on missed calls, and
   picking a contact for a speed-dial slot.
 - `CALL_PHONE` - speed dial and voicemail place the call directly.
+- `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` - the Open apps notification
+  (Android 13 and newer ask for the first one), and putting it back after a
+  restart. To allow it from a computer:
+  `adb shell pm grant com.flipos.launcher android.permission.POST_NOTIFICATIONS`
 - `SET_WALLPAPER` - setting the wallpaper and the daily change.
 - `INTERNET`, `ACCESS_NETWORK_STATE` - the weekly update check against
   GitHub Releases; `REQUEST_INSTALL_PACKAGES` - installing the update.

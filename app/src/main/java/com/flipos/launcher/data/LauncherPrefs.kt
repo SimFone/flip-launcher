@@ -279,6 +279,10 @@ class LauncherPrefs(context: Context) {
     fun isIconNotificationDotEnabled(): Boolean = prefs.getBoolean(KEY_BADGE_ICON_DOT, true)
     fun setIconNotificationDotEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_BADGE_ICON_DOT, enabled).apply()
 
+    /** Whether the open-apps notification is wanted - see [com.flipos.launcher.util.OpenAppsNotification]. */
+    fun isOpenAppsNotificationEnabled(): Boolean = prefs.getBoolean(KEY_OPEN_APPS_NOTIFICATION, true)
+    fun setOpenAppsNotificationEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_OPEN_APPS_NOTIFICATION, enabled).apply()
+
     /** Whether the Home notification banner hides message text, keeping only the app name. */
     fun isNotificationTextHidden(): Boolean = prefs.getBoolean(KEY_NOTIF_TEXT_HIDDEN, false)
     fun setNotificationTextHidden(hidden: Boolean) = prefs.edit().putBoolean(KEY_NOTIF_TEXT_HIDDEN, hidden).apply()
@@ -562,6 +566,7 @@ class LauncherPrefs(context: Context) {
         private const val KEY_BADGE_EVENTS = "badge_events"
         private const val KEY_BADGE_ICON_DOT = "badge_icon_dot"
         private const val KEY_NOTIF_TEXT_HIDDEN = "notif_text_hidden"
+        private const val KEY_OPEN_APPS_NOTIFICATION = "open_apps_notification"
         private const val KEY_READ_ALOUD_MODE = "read_aloud_mode"
         private const val KEY_READ_ALOUD_VOICE = "read_aloud_voice"
         private const val KEY_READ_ALOUD_RATE = "read_aloud_rate"

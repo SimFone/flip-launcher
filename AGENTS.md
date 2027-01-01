@@ -318,7 +318,8 @@ Key pieces:
   list of categories, each its own screen: App List (`AppListSettingsActivity`:
   layout, background, icon size, app icons, hide/show apps), Wallpaper & Colors
   (`AppearanceSettingsActivity`), Keys & Buttons, Notifications, Phone &
-  Permissions (`PhoneSettingsActivity`), then a Check for Updates row. Every
+  Permissions (`PhoneSettingsActivity`), Advanced (`AdvancedSettingsActivity`),
+  then a Check for Updates row. Every
   setting has its place there. The app list's Options menu holds only what
   applies to the highlighted app (Move, Change Icon, Hide This App) plus links
   to App List settings and the hub. Long categories open to a
@@ -337,6 +338,17 @@ Key pieces:
 - `LauncherPrefs` is the single SharedPreferences wrapper — all settings
   (icon size, accent color, drawer view mode, badges, shortcuts,
   hidden apps, per-app icon overrides) live there.
+- **Open-apps notification** (`util/OpenAppsNotification.kt`): a silent,
+  ongoing notification that opens the app list, for phones whose own Home
+  hides added apps (E4610, some Sonims). On by default, off in Advanced, and
+  removed while this launcher is Home. Change what it depends on in `sync()`
+  only; `LauncherApp` (process start, screen on, default app changed),
+  `OpenAppsReceiver` (restart, update, swiped away), Home and the app list all
+  just call it. `NotificationCountService` leaves our own package out. The
+  `.activities.OpenApps` alias is the launcher's icon elsewhere; our own app
+  list filters it out.
+- **Without being Home**, `AppDrawerActivity.onResumeWithoutHome` does what Home
+  otherwise would (weekly update check, via `util/WeeklyUpdateCheck.kt`).
 - **Home clock** (`MainActivity.updateClock`): builds its `SimpleDateFormat`s
   on every refresh - one keeps the time zone and language it was created
   with, and Home lives until reboot - and follows `DateFormat.is24HourFormat`.

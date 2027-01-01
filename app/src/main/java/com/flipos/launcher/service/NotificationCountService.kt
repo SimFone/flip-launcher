@@ -59,7 +59,8 @@ class NotificationCountService : NotificationListenerService() {
 
     private fun recompute() {
         val active = try {
-            activeNotifications
+            // Our own open-apps notification isn't news.
+            activeNotifications.filter { it.packageName != packageName }
         } catch (e: SecurityException) {
             return
         }
